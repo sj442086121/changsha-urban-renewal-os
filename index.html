@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>城新智脑 · 长沙城市更新全周期数智协同平台 | 中铁建工长规院</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap');
+
+    :root {
+      --paper: #F6F5F1;
+      --obsidian: #0B1120;
+      --ink: #141A26;
+      --cinnabar: #C81E3A;
+      --brass: #B48A3E;
+      --line: rgba(15, 23, 42, 0.08);
+    }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-editorial { font-family: 'Noto Serif SC', Georgia, serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Architectural subtle blueprint grid on dark panels */
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .paper-card {
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -12px rgba(15, 23, 42, 0.06);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .paper-card:hover {
+      border-color: rgba(200, 30, 58, 0.22);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    .nav-pill {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .nav-pill.active {
+      color: #0B1120;
+      font-weight: 700;
+    }
+    .nav-pill.active::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: -14px;
+      height: 2px;
+      background: var(--cinnabar);
+      border-radius: 2px;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.28); border-radius: 99px; }
+
+    .view-section { display: none; animation: viewFade 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view-section.active { display: block; }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Before/After historical slider */
+    .ba-container { position: relative; overflow: hidden; user-select: none; }
+    .ba-after { position: absolute; inset: 0; overflow: hidden; }
+    .ba-handle {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+      box-shadow: 0 0 12px rgba(0,0,0,0.45); pointer-events: none;
+    }
+
+    /* Leaflet custom pin */
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px; border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(11,17,32,0.32);
+      color: #fff; font-weight: 700; font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+    .custom-pin:hover { transform: scale(1.18); }
+
+    .leaflet-container { background: #E9E7E0; font-family: 'Noto Sans SC', sans-serif; }
+    .leaflet-tile-pane { filter: saturate(0.42) contrast(1.04) brightness(1.02); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 顶部高级导航栏 ==================== -->
+  <header class="sticky top-0 z-50 bg-[#F6F5F1]/90 backdrop-blur-xl border-b border-slate-900/8">
+    <div class="max-w-[1640px] mx-auto px-5 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchView('portal')">
+        <div class="w-9 h-9 rounded-lg bg-[#0B1120] flex items-center justify-center relative overflow-hidden shadow-md shrink-0">
+          <div class="absolute bottom-0 left-0 right-0 h-1 bg-[#C81E3A]"></div>
+          <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="whitespace-nowrap">
+          <div class="flex items-center gap-2">
+            <span class="font-serif-editorial text-[16px] font-black tracking-tight text-[#0B1120]">城新智脑</span>
+            <span class="text-[10px] font-mono-tech uppercase tracking-widest px-1.5 py-0.5 rounded bg-[#C81E3A]/10 text-[#C81E3A] font-bold">CREC OS</span>
+          </div>
+          <p class="text-[10px] text-slate-500 tracking-wide">中铁建工长规院 · 城市更新数智协同平台</p>
+        </div>
+      </div>
+
+      <!-- Center Navigation -->
+      <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-slate-500 whitespace-nowrap">
+        <button onclick="switchView('portal')" id="nav-portal" class="nav-pill active px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">总览驾驶舱</button>
+        <button onclick="switchView('gis')" id="nav-gis" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">一张图归档与图志</button>
+        <button onclick="switchView('knowledge')" id="nav-knowledge" class="nav-pill px-2.5 py-2 hover:text-slate-900 flex items-center gap-1 whitespace-nowrap">
+          知识资产库
+          <span id="basket-badge" class="hidden text-[10px] font-mono-tech bg-[#C81E3A] text-white px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+        <button onclick="switchView('ai-studio')" id="nav-ai-studio" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">AI 报告与概念方案</button>
+        <button onclick="switchView('construction')" id="nav-construction" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">施工协同与复核</button>
+        <button onclick="switchView('operations')" id="nav-operations" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">业主与运营联动</button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-900/10 text-xs font-medium text-slate-700 hover:border-[#C81E3A]/40 transition whitespace-nowrap">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="ai-status-text">双模 AI 就绪</span>
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+        <button onclick="switchView('ai-studio'); switchStudioTab('scenario2')" class="bg-[#0B1120] hover:bg-[#C81E3A] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          一键生成方案
+        </button>
+      </div>
+    </div>
+    <!-- Mobile / Tablet quick nav -->
+    <div class="xl:hidden flex overflow-x-auto px-4 pb-2 gap-2 text-xs">
+      <button onclick="switchView('portal')" class="px-3 py-1 rounded-md bg-white border">总览</button>
+      <button onclick="switchView('gis')" class="px-3 py-1 rounded-md bg-white border">一张图</button>
+      <button onclick="switchView('knowledge')" class="px-3 py-1 rounded-md bg-white border">案例与政策</button>
+      <button onclick="switchView('ai-studio')" class="px-3 py-1 rounded-md bg-white border">AI报告与方案</button>
+      <button onclick="switchView('construction')" class="px-3 py-1 rounded-md bg-white border">施工复核</button>
+      <button onclick="switchView('operations')" class="px-3 py-1 rounded-md bg-white border">业主运营</button>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: 总览驾驶舱 (Executive Architectural Portal)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-portal" class="view-section active">
+      <!-- Architectural Dark Hero -->
+      <div class="bg-[#0B1120] text-white relative overflow-hidden blueprint-grid">
+        <div class="absolute right-0 top-0 w-[520px] h-[520px] bg-[#C81E3A]/15 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute left-1/3 bottom-0 w-[420px] h-[300px] bg-[#B48A3E]/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-[1640px] mx-auto px-6 py-14 lg:py-16 relative z-10">
+          <div class="grid lg:grid-cols-12 gap-10 items-end">
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/8 border border-white/12 text-[11px] font-mono-tech tracking-widest text-[#E5C17B] mb-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#C81E3A]"></span>
+                CREC 1+1+3+N · 投建营一体化城市更新 AI 工作台
+              </div>
+              <h1 class="font-serif-editorial text-3xl lg:text-[42px] font-black tracking-tight leading-[1.22] mb-5">
+                数智赋能存量蝶变，<br/>
+                让每一寸老城<span class="text-[#F43F5E]">可研、可建、可运营</span>
+              </h1>
+              <p class="text-slate-300/85 text-[14px] leading-relaxed max-w-2xl mb-7">
+                立足中铁建工长规院“懂规划、懂技术、更懂施工”核心定位，贯通<strong class="text-white">一张图踏勘归档、集团案例沉淀、十五五政策争资、旧长沙历史图志、AI 体检与概念方案生成、施工风貌复核及业主运营联动</strong>全生命周期。
+              </p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="switchView('gis')" class="px-4 py-2.5 rounded-lg bg-[#C81E3A] hover:bg-[#A61730] text-white text-xs font-semibold transition flex items-center gap-2 shadow-lg shadow-rose-950/40 whitespace-nowrap">
+                  <i data-lucide="map" class="w-4 h-4"></i> 进入实时一张图作战室
+                </button>
+                <button onclick="switchView('ai-studio'); switchStudioTab('scenario2')" class="px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/16 border border-white/15 text-white text-xs font-semibold transition flex items-center gap-2 whitespace-nowrap">
+                  <i data-lucide="presentation" class="w-4 h-4"></i> 体验课题场景二 · PPT 自动生成
+                </button>
+                <button onclick="switchView('construction')" class="px-4 py-2.5 rounded-lg bg-white/5 hover:bg-white/12 border border-white/10 text-slate-200 text-xs font-medium transition flex items-center gap-2 whitespace-nowrap">
+                  <i data-lucide="hard-hat" class="w-4 h-4"></i> 施工前置校核与 AI 复核
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Architectural Metric Card -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+              <div class="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10">
+                <p class="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">长沙示范片区在建</p>
+                <p class="font-mono-tech text-3xl font-bold text-white mt-2">12 <span class="text-xs font-normal text-slate-400">核心单元</span></p>
+                <p class="text-[11px] text-emerald-400 mt-2 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i> 征收完成率 88.5%</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10">
+                <p class="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">片区统筹总投资</p>
+                <p class="font-mono-tech text-3xl font-bold text-[#F43F5E] mt-2">128.5 <span class="text-xs font-normal text-slate-400">亿元</span></p>
+                <p class="text-[11px] text-slate-300 mt-2">资金拨付 12.4 亿 · 惠及 3.28 万户</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10">
+                <p class="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">AI 归档空间素材</p>
+                <p id="kpi-materials" class="font-mono-tech text-3xl font-bold text-white mt-2">186 <span class="text-xs font-normal text-slate-400">组影像</span></p>
+                <p class="text-[11px] text-[#E5C17B] mt-2">关联 183 条案例 · 2.88GB 知识底座</p>
+              </div>
+              <div class="p-5 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10">
+                <p class="text-[11px] font-mono-tech uppercase tracking-widest text-slate-400">方案交付提效</p>
+                <p class="font-mono-tech text-3xl font-bold text-emerald-400 mt-2">-45% <span class="text-xs font-normal text-slate-400">周期</span></p>
+                <p class="text-[11px] text-slate-300 mt-2">施工安全 1,254 天 · 审查人效 +26%</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Stage Full-Lifecycle Workflow Strip -->
+      <div class="max-w-[1640px] mx-auto px-6 -mt-6 relative z-20">
+        <div class="grid md:grid-cols-4 gap-4">
+          <div onclick="switchView('gis')" class="paper-card rounded-2xl p-5 cursor-pointer group">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] font-bold text-[#C81E3A] tracking-widest">STAGE 01 · 采集归档</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-300 group-hover:text-[#C81E3A] transition"></i>
+            </div>
+            <h3 class="font-bold text-base text-[#0B1120] mb-1">一张图多模态归档与图志</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">踏勘照片自动落图、AI打标去重、语义搜图，叠加旧长沙历史老照片古今同机位对比。</p>
+          </div>
+          <div onclick="switchView('knowledge')" class="paper-card rounded-2xl p-5 cursor-pointer group">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] font-bold text-[#B48A3E] tracking-widest">STAGE 02 · 资产沉淀</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-300 group-hover:text-[#B48A3E] transition"></i>
+            </div>
+            <h3 class="font-bold text-base text-[#0B1120] mb-1">集团案例库与十五五政策</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">沉淀圭塘河/二马路/韶光等标杆案例，RAG秒级匹配国债、专项债与EOD争资路径。</p>
+          </div>
+          <div onclick="switchView('ai-studio')" class="paper-card rounded-2xl p-5 cursor-pointer group">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] font-bold text-[#1D4ED8] tracking-widest">STAGE 03 · AI 生产</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-300 group-hover:text-[#1D4ED8] transition"></i>
+            </div>
+            <h3 class="font-bold text-base text-[#0B1120] mb-1">体检报告与场景二方案PPT</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">现状影像直出体检报告；复现课题场景二，经大纲人机确认一键导出可编辑汇报PPT。</p>
+          </div>
+          <div onclick="switchView('construction')" class="paper-card rounded-2xl p-5 cursor-pointer group">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono-tech text-[11px] font-bold text-[#0F766E] tracking-widest">STAGE 04 · 施运闭环</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-slate-300 group-hover:text-[#0F766E] transition"></i>
+            </div>
+            <h3 class="font-bold text-base text-[#0B1120] mb-1">施工AI复核与业主运营</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">前置校核围挡/管线施工风险，现场实拍AI比对风貌还原度，联动招商与民生听证。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lower Dashboard: News + Progress + Think Tank -->
+      <div class="max-w-[1640px] mx-auto px-6 py-10 grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif-editorial text-xl font-bold text-[#0B1120]">长沙核心片区更新动态与决策要闻</h2>
+            <button onclick="switchView('gis')" class="text-xs font-semibold text-[#C81E3A] hover:underline flex items-center gap-1">在地图中查看全部 8 个示范单元 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div onclick="switchView('gis'); switchGisSubMode('atlas')" class="paper-card rounded-2xl overflow-hidden cursor-pointer group">
+              <div class="h-44 overflow-hidden relative">
+                <img src="./hcz-assets/main_plan_render.jpg" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+                <span class="absolute top-3 left-3 text-[10px] font-bold bg-[#C81E3A]/90 text-white px-2.5 py-1 rounded-md backdrop-blur">L:\火车站 · 真实全周期实证</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-bold text-base text-[#0B1120] group-hover:text-[#C81E3A] transition mb-2">长沙火车站东西广场及车站路提质改造（已接入真实档案）</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">已入库大疆带 GPS 航拍现状、东西广场主方案鸟瞰/彩平、提施工方图纸、完工航拍实景及真实公众意见，支持全流程实机演练。</p>
+              </div>
+            </div>
+            <div onclick="switchView('knowledge')" class="paper-card rounded-2xl overflow-hidden cursor-pointer group">
+              <div class="h-44 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1506765515384-028b60a970df?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+                <span class="absolute top-3 left-3 text-[10px] font-bold bg-[#0F766E]/90 text-white px-2.5 py-1 rounded-md backdrop-blur">EOD 标杆沉淀</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-bold text-base text-[#0B1120] group-hover:text-[#C81E3A] transition mb-2">从圭塘河溪悦荟到京广铁路绿带：集团 EOD 投建营经验数智复用</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">将长规院已落地标杆项目的生态治理与商业平衡模型沉淀入库，一键赋能新片区“十五五”争资包装。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="paper-card rounded-2xl p-6">
+            <h3 class="font-bold text-sm text-[#0B1120] flex items-center gap-2 mb-5">
+              <i data-lucide="activity" class="w-4 h-4 text-[#C81E3A]"></i> 重点单元建设与履约进度
+            </h3>
+            <div class="space-y-4 text-xs">
+              <div>
+                <div class="flex justify-between font-semibold mb-1.5"><span>五一东村品质提升示范点</span><span class="font-mono-tech text-emerald-600">92%</span></div>
+                <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 w-[92%] rounded-full"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1.5"><span>火车站西广场综合枢纽改造</span><span class="font-mono-tech text-[#C81E3A]">72%</span></div>
+                <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#C81E3A] w-[72%] rounded-full"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1.5"><span>朝阳社区老旧小区有机更新</span><span class="font-mono-tech text-[#1D4ED8]">64%</span></div>
+                <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#1D4ED8] w-[64%] rounded-full"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1.5"><span>铁路文化博物馆红砖修缮</span><span class="font-mono-tech text-[#B48A3E]">42%</span></div>
+                <div class="h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#B48A3E] w-[42%] rounded-full"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl p-6 bg-[#0B1120] text-white blueprint-grid">
+            <p class="text-[10px] font-mono-tech uppercase tracking-widest text-[#E5C17B] mb-2">CHIEF PLANNER INSIGHT</p>
+            <p class="font-serif-editorial text-sm leading-relaxed text-slate-200">“城市更新不是推倒重来，而是通过数智底座把历史记忆、现状短板、施工组织与运营收益放在同一张图上协同求解。”</p>
+            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+              <span>中铁建工集团长规院 · 城市更新智库</span>
+              <span class="text-emerald-400 font-mono-tech">ONLINE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: 一张图归档与历史图志 (原版五一商圈一张图全量接入 + 历史图志/上传)  -->
+    <!-- ===================================================================== -->
+    <section id="view-gis" class="view-section">
+      <div class="max-w-[1640px] mx-auto px-5 py-4 space-y-3">
+        <!-- Mode Switcher Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-900/10 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="switchGisSubMode('wuyi')" id="gis-mode-wuyi" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0B1120] text-white transition flex items-center gap-1.5">
+              <i data-lucide="globe-2" class="w-3.5 h-3.5 text-[#E5C17B]"></i>
+              ① 城市更新一张图底座 v1.1.0（含 3D 三维模型 / AI 桌宠）
+            </button>
+            <button onclick="switchGisSubMode('oldcs')" id="gis-mode-oldcs" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+              <i data-lucide="landmark" class="w-3.5 h-3.5 text-[#B48A3E]"></i>
+              ② 旧长沙城市图志 · 3D老城底图与旧照机位
+            </button>
+            <button onclick="switchGisSubMode('atlas')" id="gis-mode-atlas" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-[#C81E3A]"></i>
+              ③ 踏勘照片上传落图 & AI 打标去重
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <a id="gis-external-link" href="https://124.220.40.203:7350/urban-renewal/site/" target="_blank" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:border-[#C81E3A] hover:text-[#C81E3A] font-semibold flex items-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> 独立全屏打开
+            </a>
+          </div>
+        </div>
+
+        <!-- Sub-Mode 1: Authentic Local v1.1.0 3D One-Map Embedded (port 8000) -->
+        <div id="gis-sub-wuyi" class="paper-card rounded-2xl overflow-hidden h-[calc(100vh-165px)] min-h-[660px] bg-[#0B1120] relative">
+          <iframe
+            id="wuyi-iframe"
+            src="https://124.220.40.203:7350/urban-renewal/site/"
+            class="w-full h-full border-0"
+            allow="fullscreen; accelerometer; gyroscope"
+          ></iframe>
+        </div>
+
+        <!-- Sub-Mode 2: Old Changsha 3D Atlas Direct Webpage Embed -->
+        <div id="gis-sub-oldcs" class="hidden paper-card rounded-2xl overflow-hidden h-[calc(100vh-165px)] min-h-[660px] bg-[#F5F1E7] relative">
+          <iframe
+            id="oldcs-iframe"
+            data-src="https://old-changsha-atlas.pages.dev/?region=east&view=taiping"
+            src="about:blank"
+            class="w-full h-full border-0"
+            allow="fullscreen; accelerometer; gyroscope"
+          ></iframe>
+        </div>
+
+        <!-- Sub-Mode 3: Live Photo Upload + Old Changsha Historical Comparison -->
+        <div id="gis-sub-atlas" class="hidden grid lg:grid-cols-12 gap-4 h-[calc(100vh-165px)] min-h-[660px]">
+          <!-- Left Panel: Semantic Search + Upload + Material List -->
+          <div class="lg:col-span-3 paper-card rounded-2xl flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-sm text-[#0B1120] flex items-center gap-2">
+                  <i data-lucide="layers" class="w-4 h-4 text-[#C81E3A]"></i> 空间素材智能归档
+                </h2>
+                <span id="mat-count-pill" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-slate-100 text-slate-600">4 组</span>
+              </div>
+              <!-- Natural Language Search -->
+              <div class="flex gap-1.5">
+                <input id="gis-search-input" type="text" placeholder="自然语言搜图：如 火车站 立面破损 横屏" class="flex-1 text-xs px-3 py-2 rounded-lg bg-[#F6F5F1] border border-slate-200 focus:outline-none focus:border-[#C81E3A]" onkeydown="if(event.key==='Enter') runMaterialSearch()" />
+                <button onclick="runMaterialSearch()" class="px-3 py-2 rounded-lg bg-[#0B1120] text-white text-xs font-semibold hover:bg-[#C81E3A] transition">检索</button>
+              </div>
+              <p id="gis-search-intent" class="text-[11px] text-slate-400 hidden"></p>
+
+              <!-- Upload Dropzone -->
+              <label for="photo-file-input" class="block border border-dashed border-slate-300 hover:border-[#C81E3A] bg-[#F6F5F1]/60 hover:bg-rose-50/40 rounded-xl p-3 cursor-pointer transition text-center">
+                <input id="photo-file-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+                <div class="flex items-center justify-center gap-2 text-xs font-semibold text-slate-700">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-[#C81E3A]"></i>
+                  <span>上传踏勘照片 · 自动打标落图去重</span>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-0.5">支持 JPG/PNG/WEBP，自动解析 EXIF 坐标与画面要素</p>
+              </label>
+
+              <!-- Layer Toggles -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button onclick="toggleGisLayer('units')" id="layer-btn-units" class="text-[11px] px-2.5 py-1 rounded-md bg-[#0B1120] text-white font-medium">更新单元</button>
+                <button onclick="toggleGisLayer('materials')" id="layer-btn-materials" class="text-[11px] px-2.5 py-1 rounded-md bg-[#C81E3A] text-white font-medium">踏勘照片</button>
+                <button onclick="toggleGisLayer('history')" id="layer-btn-history" class="text-[11px] px-2.5 py-1 rounded-md bg-[#B48A3E] text-white font-medium">旧长沙图志</button>
+              </div>
+            </div>
+
+            <!-- Archived Materials List -->
+            <div id="gis-material-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
+          </div>
+
+          <!-- Center Panel: Interactive Leaflet GIS Map -->
+          <div class="lg:col-span-6 paper-card rounded-2xl overflow-hidden relative flex flex-col">
+            <div class="absolute top-3 left-3 z-[400] bg-white/92 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-900/10 shadow-sm flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-[#C81E3A] animate-pulse"></span>
+              <div>
+                <p class="text-xs font-bold text-[#0B1120]">长沙火车站重点更新管控区 · 实时一张图</p>
+                <p class="text-[10px] font-mono-tech text-slate-500">REDLINE: 28.1955°N, 113.0112°E · 8 单元 / 3 历史机位</p>
+              </div>
+            </div>
+            <button onclick="resetGisMap()" class="absolute top-3 right-3 z-[400] bg-[#0B1120] text-white text-xs px-3 py-2 rounded-xl shadow hover:bg-[#C81E3A] transition flex items-center gap-1.5">
+              <i data-lucide="locate-fixed" class="w-3.5 h-3.5"></i> 复位红线
+            </button>
+            <div id="leaflet-map" class="w-full h-full"></div>
+            <!-- Bottom Map Legend -->
+            <div class="absolute bottom-3 left-3 z-[400] bg-white/92 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-900/10 text-[11px] flex flex-wrap gap-3 text-slate-600 font-medium">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#C81E3A]"></span> 踏勘照片点位</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#4F46E5]"></span> 更新单元节点</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#B48A3E]"></span> 旧长沙历史机位</span>
+            </div>
+          </div>
+
+          <!-- Right Panel: Contextual Inspector (Material AI Detail OR Historical Before/After Slider) -->
+          <div class="lg:col-span-3 paper-card rounded-2xl flex flex-col overflow-hidden">
+            <div class="flex border-b border-slate-100 text-xs font-semibold">
+              <button onclick="switchInspectorTab('detail')" id="insp-tab-detail" class="flex-1 py-3 border-b-2 border-[#C81E3A] text-[#0B1120]">AI 影像解析</button>
+              <button onclick="switchInspectorTab('history')" id="insp-tab-history" class="flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-700">旧长沙古今图志</button>
+            </div>
+            <div id="inspector-detail" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
+            <div id="inspector-history" class="hidden flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: 知识资产库 (Benchmark Cases + 15th Five-Year Policy RAG)       -->
+    <!-- ===================================================================== -->
+    <section id="view-knowledge" class="view-section">
+      <div class="max-w-[1640px] mx-auto px-6 py-7 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-900/8 pb-5">
+          <div>
+            <p class="text-[11px] font-mono-tech uppercase tracking-widest text-[#C81E3A] font-bold">ENTERPRISE KNOWLEDGE ASSETS</p>
+            <h2 class="font-serif-editorial text-2xl font-black text-[#0B1120] mt-1">集团规划案例资产库 & 十五五政策投融资检索台</h2>
+          </div>
+          <div class="flex gap-2 bg-white p-1 rounded-xl border border-slate-900/10">
+            <button onclick="switchKnowledgeTab('cases')" id="kn-tab-cases" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition">集团标杆案例库（6 项）</button>
+            <button onclick="switchKnowledgeTab('policy')" id="kn-tab-policy" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition">十五五政策与投融资 RAG</button>
+          </div>
+        </div>
+
+        <!-- Sub-view A: Benchmark Cases -->
+        <div id="knowledge-cases" class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2 text-xs">
+              <button onclick="filterCases('全部')" class="case-filter-btn px-3.5 py-1.5 rounded-lg bg-[#0B1120] text-white font-semibold">全部板块</button>
+              <button onclick="filterCases('规划引领')" class="case-filter-btn px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium hover:border-[#C81E3A]">规划引领</button>
+              <button onclick="filterCases('市政筑基')" class="case-filter-btn px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium hover:border-[#C81E3A]">市政筑基</button>
+              <button onclick="filterCases('建筑提质')" class="case-filter-btn px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium hover:border-[#C81E3A]">建筑提质</button>
+              <button onclick="filterCases('投建营EOD')" class="case-filter-btn px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium hover:border-[#C81E3A]">投建营 EOD</button>
+            </div>
+            <button onclick="switchView('ai-studio'); switchStudioTab('scenario2')" class="text-xs font-semibold text-[#C81E3A] flex items-center gap-1.5 bg-rose-50 px-3.5 py-2 rounded-lg border border-rose-200">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+              已选 <span id="basket-inline-count" class="font-mono-tech font-bold">2</span> 项案例进入方案参考篮 → 去生成方案
+            </button>
+          </div>
+          <div id="cases-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- Sub-view B: Policy & Financing RAG Workbench -->
+        <div id="knowledge-policy" class="hidden grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="paper-card rounded-2xl p-5">
+              <h3 class="font-bold text-sm text-[#0B1120] mb-1">十五五城市更新资金渠道矩阵</h3>
+              <p class="text-[11px] text-slate-500 mb-4">对标《城市更新片区投融资策划工作台 · 十五五》，点击政策卡片可快速发起合规问答</p>
+              <div id="policy-cards-list" class="space-y-3"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 paper-card rounded-2xl flex flex-col h-[620px] overflow-hidden">
+            <div class="px-5 py-4 bg-[#0B1120] text-white flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="scale" class="w-4 h-4 text-[#E5C17B]"></i>
+                <div>
+                  <h3 class="text-sm font-bold">政策检索与争资包装 RAG 智能体</h3>
+                  <p class="text-[10px] text-slate-400">基于国家/省市十五五城市更新政策原文检索增强生成</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">RAG ACTIVE</span>
+            </div>
+            <div id="policy-chat-box" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4 bg-[#F6F5F1]/60">
+              <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-xs leading-relaxed text-slate-700 shadow-sm">
+                您好！我是<strong>长规院十五五政策与投融资策划助手</strong>。您可以询问某更新单元可申报的超长期特别国债、专项债、EOD 贷款或长沙市容积率/产业奖补政策。
+              </div>
+            </div>
+            <div class="p-4 bg-white border-t border-slate-100 space-y-2.5">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="askPolicyQuick('老旧小区雨污管网改造可以申报哪些超长期特别国债资金？')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#C81E3A] text-slate-600 transition">管网改造申报国债条件？</button>
+                <button onclick="askPolicyQuick('京广铁路生态绿带如何结合EOD模式实现资金平衡？')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#C81E3A] text-slate-600 transition">绿带如何用EOD模式融资？</button>
+                <button onclick="askPolicyQuick('火车站片区历史红砖建筑保护有哪些容积率激励与招商补助？')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-[#C81E3A] text-slate-600 transition">历史保护激励与招商奖补？</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="policy-input" type="text" placeholder="输入政策或争资包装问题..." class="flex-1 text-xs px-3.5 py-2.5 rounded-xl bg-[#F6F5F1] border border-slate-200 focus:outline-none focus:border-[#C81E3A]" onkeydown="if(event.key==='Enter') sendPolicyQuery()" />
+                <button onclick="sendPolicyQuery()" class="px-5 py-2.5 rounded-xl bg-[#C81E3A] hover:bg-[#A61730] text-white text-xs font-bold transition">智能检索</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: AI 报告与概念方案生成 (Diagnosis Report + Scenario 2 PPT)       -->
+    <!-- ===================================================================== -->
+    <section id="view-ai-studio" class="view-section">
+      <div class="max-w-[1640px] mx-auto px-6 py-7 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-900/8 pb-5">
+          <div>
+            <p class="text-[11px] font-mono-tech uppercase tracking-widest text-[#1D4ED8] font-bold">AI PLANNING & DESIGN STUDIO</p>
+            <h2 class="font-serif-editorial text-2xl font-black text-[#0B1120] mt-1">现状体检诊断报告 & 概念方案自动生成智能体（课题场景二）</h2>
+          </div>
+          <div class="flex gap-2 bg-white p-1 rounded-xl border border-slate-900/10">
+            <button onclick="switchStudioTab('diagnosis')" id="st-tab-diagnosis" class="px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition">① 现状体检分析报告</button>
+            <button onclick="switchStudioTab('scenario2')" id="st-tab-scenario2" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition">② 概念方案 PPT 智能体（场景二）</button>
+          </div>
+        </div>
+
+        <!-- Studio Tab 1: Diagnosis Report -->
+        <div id="studio-diagnosis" class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 paper-card rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-sm text-[#0B1120]">选择体检对象与前置影像资料</h3>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1.5">目标更新单元</label>
+              <select id="diag-unit-select" class="w-full text-xs px-3 py-2.5 rounded-xl bg-[#F6F5F1] border border-slate-200 font-medium"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1.5">勾选已归档的现状踏勘影像（自动带入佐证）</label>
+              <div id="diag-material-checks" class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="diag-include-history" type="checkbox" checked class="accent-[#C81E3A]" />
+              <span>联动《旧长沙城市图志》历史风貌保护底线</span>
+            </label>
+            <button onclick="generateDiagnosisReport()" class="w-full py-3 rounded-xl bg-[#C81E3A] hover:bg-[#A61730] text-white text-xs font-bold transition shadow-md flex items-center justify-center gap-2">
+              <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i> AI 一键生成城市体检分析报告
+            </button>
+          </div>
+
+          <div class="lg:col-span-8 paper-card rounded-2xl p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="font-serif-editorial text-lg font-bold text-[#0B1120]">片区现状诊断与城市体检成果预览</h3>
+                <p class="text-[11px] text-slate-400">基于多模态踏勘影像自动评分与短板识别</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="downloadDiagnosisMd()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold hover:border-[#0B1120]">导出报告 (.md)</button>
+                <button onclick="pushDiagnosisToScenario2()" class="px-3.5 py-1.5 rounded-lg bg-[#0B1120] text-white text-xs font-semibold hover:bg-[#C81E3A] transition">带入场景二生成概念方案 →</button>
+              </div>
+            </div>
+            <div id="diag-result-area" class="grid md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-12 text-center py-14 text-slate-400 text-xs">
+                点击左侧「AI 一键生成城市体检分析报告」，系统将基于“一张图”现状照片自动输出六维体检雷达图与诊断报告。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio Tab 2: Scenario 2 Concept Plan Agent -->
+        <div id="studio-scenario2" class="hidden space-y-5">
+          <!-- Stepper Banner -->
+          <div class="paper-card rounded-2xl p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#0B1120] text-white">
+              <span class="w-6 h-6 rounded-full bg-[#C81E3A] flex items-center justify-center font-mono-tech font-bold">1</span>
+              <div><p class="font-bold">前置资料与技能选择</p><p class="text-[10px] text-slate-400">案例篮+体检+政策</p></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#F6F5F1]">
+              <span class="w-6 h-6 rounded-full bg-slate-800 text-white flex items-center justify-center font-mono-tech font-bold">2</span>
+              <div><p class="font-bold text-[#0B1120]">大纲人机协同确认</p><p class="text-[10px] text-slate-500">设计师在线审改章节</p></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#F6F5F1]">
+              <span class="w-6 h-6 rounded-full bg-slate-800 text-white flex items-center justify-center font-mono-tech font-bold">3</span>
+              <div><p class="font-bold text-[#0B1120]">图文自动配对预览</p><p class="text-[10px] text-slate-500">引用183条案例底座</p></div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-[#F6F5F1]">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-mono-tech font-bold">4</span>
+              <div><p class="font-bold text-[#0B1120]">一键导出汇报 PPT</p><p class="text-[10px] text-slate-500">真实可编辑 .pptx</p></div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Left Config -->
+            <div class="lg:col-span-4 paper-card rounded-2xl p-5 space-y-4">
+              <h3 class="font-bold text-sm text-[#0B1120]">前置条件配置（场景二）</h3>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500 block mb-1">项目名称</label>
+                <input id="s2-project-name" type="text" value="长沙火车站重点片区城市更新概念方案" class="w-full text-xs px-3 py-2.5 rounded-xl bg-[#F6F5F1] border border-slate-200 font-semibold" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500 block mb-1">前策技能模式</label>
+                <select id="s2-skill-mode" class="w-full text-xs px-3 py-2.5 rounded-xl bg-[#F6F5F1] border border-slate-200 font-medium">
+                  <option>片区综合更新与投建营策划</option>
+                  <option>活态历史街区微更新与风貌活化</option>
+                  <option>EOD 生态治理与滨水商业复合开发</option>
+                  <option>大型产业园区存量升级改造</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500 block mb-1">已挂载案例资产篮（来自知识库）</label>
+                <div id="s2-basket-chips" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-[#F6F5F1] min-h-[44px] text-[11px]"></div>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500 block mb-1">前置现状体检摘要</label>
+                <textarea id="s2-diag-summary" rows="3" class="w-full text-xs p-2.5 rounded-xl bg-[#F6F5F1] border border-slate-200">基于一张图归档影像，识别火车站西广场立面老化、雨污管网承压与历史红砖保护诉求，建议“站城立体缝合+国债争资+分期围挡施工”。</textarea>
+              </div>
+              <button onclick="generateScenario2Outline()" class="w-full py-3 rounded-xl bg-[#0B1120] hover:bg-[#C81E3A] text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                <i data-lucide="wand-2" class="w-4 h-4"></i> 生成人机协同方案大纲
+              </button>
+            </div>
+
+            <!-- Right Human-in-the-loop Outline + Export PPT -->
+            <div class="lg:col-span-8 paper-card rounded-2xl p-6 flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+                <div>
+                  <h3 class="font-serif-editorial text-lg font-bold text-[#0B1120]">大纲人机确认与图文配对工作台</h3>
+                  <p class="text-[11px] text-slate-400">支持直接点击修改每页标题与核心论点，确认后调用后端 PPT 智能排版引擎实时编译导出</p>
+                </div>
+                <button id="btn-export-ppt" onclick="exportScenario2PPT()" class="px-5 py-2.5 rounded-xl bg-[#C81E3A] hover:bg-[#A61730] text-white text-xs font-bold shadow-lg shadow-rose-200 transition flex items-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i> 一键导出可编辑汇报 PPT (.pptx)
+                </button>
+              </div>
+              <div id="s2-outline-list" class="space-y-3 flex-1 max-h-[540px] overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: 施工协同与 AI 复核 (Construction & Scenario 10 Audit)          -->
+    <!-- ===================================================================== -->
+    <section id="view-construction" class="view-section">
+      <div class="max-w-[1640px] mx-auto px-6 py-7 space-y-6">
+        <div class="border-b border-slate-900/8 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p class="text-[11px] font-mono-tech uppercase tracking-widest text-[#4F46E5] font-bold">DESIGN-TO-CONSTRUCTION INTELLIGENCE</p>
+            <h2 class="font-serif-editorial text-2xl font-black text-[#0B1120] mt-1">中铁建工施工导向协同 · 可施工性前置校核 & 风貌 AI 复核</h2>
+          </div>
+          <div class="flex gap-3 text-xs font-mono-tech">
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">安全履约 1,254 天</span>
+            <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">危大方案 AI 审查人效 +26%</span>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Left: Pre-Construction Feasibility AI Checks -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="paper-card rounded-2xl p-5">
+              <h3 class="font-bold text-sm text-[#0B1120] flex items-center gap-2 mb-4">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#4F46E5]"></i> 概念方案可施工性 AI 前置校核（课题场景 5 延伸）
+              </h3>
+              <div class="space-y-3 text-xs">
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                  <div class="flex justify-between font-bold text-amber-900 mb-1">
+                    <span>⚠ 核心商圈交通疏解与分期围挡冲突</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-amber-200/70">高风险前置</span>
+                  </div>
+                  <p class="text-amber-800/90 leading-relaxed">火车站西广场地下连通开挖紧邻主干道与商户卸货区，AI建议采用“三阶段动态缩减围挡 + 早间7:00前物流窗口开放 + 夜间错峰吊装”。</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80">
+                  <div class="flex justify-between font-bold text-rose-900 mb-1">
+                    <span>⚠ 老城区地下管网迁改与深基坑支护</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-rose-200/70">危大工程提示</span>
+                  </div>
+                  <p class="text-rose-800/90 leading-relaxed">朝阳社区与车站路交汇处存在DN800老旧排水干管，需在施工图前完成物探点云建档与非开挖微创顶管工艺比选。</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                  <div class="flex justify-between font-bold text-emerald-900 mb-1">
+                    <span>✓ 历史红砖墙体“一栋一策”微创加固</span>
+                    <span class="font-mono-tech text-[10px] px-2 py-0.5 rounded bg-emerald-200/70">已通过校核</span>
+                  </div>
+                  <p class="text-emerald-800/90 leading-relaxed">复用宜昌二马路经验，采用内衬钢结构卸载+原貌红砖勾缝工艺，兼顾结构安全与文脉留存。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Scenario 10 Heritage & Site AI Audit -->
+          <div class="lg:col-span-7 paper-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="font-serif-editorial text-lg font-bold text-[#0B1120]">城市更新风貌设计审核与施工现场 AI 复核（课题场景 10）</h3>
+                <p class="text-[11px] text-slate-400">上传施工现场实拍图，多模态 AI 自动比对审批效果图与风貌控制指标</p>
+              </div>
+              <div class="flex gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-[#F6F5F1] border border-slate-200 text-xs font-semibold cursor-pointer hover:border-[#C81E3A] flex items-center gap-1.5">
+                  <input type="file" accept="image/*" class="hidden" onchange="handleSiteAuditUpload(event)" />
+                  <i data-lucide="camera" class="w-3.5 h-3.5 text-[#C81E3A]"></i> 上传施工实拍
+                </label>
+                <button onclick="runConstructionAudit()" class="px-4 py-2 rounded-xl bg-[#0B1120] hover:bg-[#C81E3A] text-white text-xs font-bold transition">启动 AI 还原度复核</button>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="rounded-xl overflow-hidden border border-slate-200 relative">
+                <img src="./hcz-assets/main_plan_render.jpg" class="w-full h-48 object-cover" />
+                <span class="absolute top-2.5 left-2.5 bg-[#0B1120]/85 text-white text-[10px] font-bold px-2.5 py-1 rounded">基准：L:\火车站 东西广场主方案效果图</span>
+              </div>
+              <div class="rounded-xl overflow-hidden border border-slate-200 relative">
+                <img id="audit-site-preview" src="./hcz-assets/done_dji_0008.jpg" class="w-full h-48 object-cover" />
+                <span class="absolute top-2.5 left-2.5 bg-[#C81E3A]/90 text-white text-[10px] font-bold px-2.5 py-1 rounded">现场：L:\火车站\完工后 DJI 航拍实景</span>
+              </div>
+            </div>
+
+            <div id="audit-result-panel" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: 业主联动与投建营运营中心 (Investment & Voices Loop)            -->
+    <!-- ===================================================================== -->
+    <section id="view-operations" class="view-section">
+      <div class="max-w-[1640px] mx-auto px-6 py-7 space-y-8">
+        <!-- Dark Investment Showcase -->
+        <div class="rounded-3xl bg-[#0B1120] text-white p-8 blueprint-grid relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 relative z-10">
+            <div>
+              <p class="text-[11px] font-mono-tech uppercase tracking-widest text-[#E5C17B]">OWNER COLLABORATION & INVESTMENT HUB</p>
+              <h2 class="font-serif-editorial text-2xl lg:text-3xl font-black mt-1">业主方联动驾驶舱 · 数字化招商与资产运营</h2>
+            </div>
+            <button onclick="openPitchModal('火车站西广场核心商务地块 A-01-X')" class="px-5 py-2.5 rounded-xl bg-[#C81E3A] hover:bg-[#A61730] text-white text-xs font-bold transition flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> AI 一键生成地块招商推介书
+            </button>
+          </div>
+          <div class="grid md:grid-cols-3 gap-5 relative z-10">
+            <div onclick="openPitchModal('火车站西广场核心商务地块 A-01-X')" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[0.04] hover:border-[#C81E3A]/60 transition cursor-pointer group">
+              <div class="h-40 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-85" />
+                <span class="absolute top-3 left-3 text-[10px] font-mono-tech bg-[#C81E3A] px-2 py-0.5 rounded font-bold">A-01-X 已腾地</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-bold text-base mb-1">西广场核心商务地标地块</h3>
+                <p class="text-xs text-slate-400 leading-relaxed mb-3">规划220米门户地标，容积率3.2，地下直连地铁2/3号线，面向全国招引总部与数字文创企业。</p>
+                <span class="text-[11px] font-semibold text-[#E5C17B]">查看测算与 AI 推介书 →</span>
+              </div>
+            </div>
+            <div onclick="openPitchModal('京广铁路绿带 EOD 滨水文创商业带')" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[0.04] hover:border-emerald-400/60 transition cursor-pointer group">
+              <div class="h-40 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=700&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-85" />
+                <span class="absolute top-3 left-3 text-[10px] font-mono-tech bg-[#0F766E] px-2 py-0.5 rounded font-bold">EOD 运营合作</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-bold text-base mb-1">铁路生态绿带与文创街区运营</h3>
+                <p class="text-xs text-slate-400 leading-relaxed mb-3">复制圭塘河溪悦荟运营模式，以生态公园引流带动沿线非遗、轻餐饮与沉浸式文旅长效运营。</p>
+                <span class="text-[11px] font-semibold text-emerald-400">查看 EOD 收益模型 →</span>
+              </div>
+            </div>
+            <div onclick="openPitchModal('片区产业奖补与营商管家服务')" class="rounded-2xl overflow-hidden border border-white/10 bg-white/[0.04] hover:border-blue-400/60 transition cursor-pointer group">
+              <div class="h-40 overflow-hidden relative">
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-85" />
+                <span class="absolute top-3 left-3 text-[10px] font-mono-tech bg-[#1D4ED8] px-2 py-0.5 rounded font-bold">政企协同机制</span>
+              </div>
+              <div class="p-5">
+                <h3 class="font-bold text-base mb-1">全周期审批绿色通道与奖补</h3>
+                <p class="text-xs text-slate-400 leading-relaxed mb-3">总部最高5000万落户补助，专班代办审批周期缩短35%，业主端实时透明查阅资金与工程进度。</p>
+                <span class="text-[11px] font-semibold text-blue-400">查看政企联动白皮书 →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Public Voices & AI Ticket Loop -->
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 paper-card rounded-2xl p-6 space-y-4">
+            <div>
+              <h3 class="font-serif-editorial text-lg font-bold text-[#0B1120]">更新听证 · 民生与商户建议直通车</h3>
+              <p class="text-xs text-slate-500 mt-1">提交后由 AI 自动识别诉求类别并路由至施工部/设计组/物管运营方</p>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="voice-author" type="text" placeholder="您的称呼（如：陈先生）" class="px-3 py-2 rounded-xl bg-[#F6F5F1] border border-slate-200" />
+                <input id="voice-role" type="text" placeholder="身份（如：周边商户）" class="px-3 py-2 rounded-xl bg-[#F6F5F1] border border-slate-200" />
+              </div>
+              <textarea id="voice-content" rows="3" placeholder="请输入对片区规划、施工围挡、历史保护或后期运营的建议..." class="w-full p-3 rounded-xl bg-[#F6F5F1] border border-slate-200"></textarea>
+              <button onclick="submitVoice()" class="w-full py-2.5 rounded-xl bg-[#0B1120] hover:bg-[#C81E3A] text-white font-bold transition">提交建议 · AI 智能分派工单</button>
+            </div>
+          </div>
+          <div class="lg:col-span-8 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-[#0B1120]">已闭环听证留言与 AI 聚类工单</h3>
+              <span class="text-[11px] font-mono-tech text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">100% AI 自动分类响应</span>
+            </div>
+            <div id="voices-list" class="grid md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== AI Settings Modal ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-[#0B1120]/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-[#0B1120]">AI 引擎接入配置（可选）</h3>
+        <button onclick="closeSettingsModal()" class="p-1 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        不填 Key 时默认启用<strong>本地领域知识引擎 + 真实 python-pptx 导出</strong>（断网亦可 100% 稳定演示）；填入兼容 OpenAI 格式的 API Key（通义千问 / DeepSeek / OpenAI）即可实时联动云端大模型。
+      </p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">API Base URL</label>
+          <input id="cfg-api-base" type="text" placeholder="如：https://dashscope.aliyuncs.com/compatible-mode/v1" class="w-full px-3 py-2 rounded-lg bg-[#F6F5F1] border border-slate-200" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">API Key</label>
+          <input id="cfg-api-key" type="password" placeholder="sk-..." class="w-full px-3 py-2 rounded-lg bg-[#F6F5F1] border border-slate-200" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">模型名称</label>
+          <input id="cfg-model" type="text" value="qwen-plus" class="w-full px-3 py-2 rounded-lg bg-[#F6F5F1] border border-slate-200" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg border text-xs font-semibold">取消</button>
+        <button onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-[#0B1120] text-white text-xs font-bold">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AI Investment Pitch Modal ==================== -->
+  <div id="pitchModal" class="fixed inset-0 z-[1000] hidden items-center justify-center bg-[#0B1120]/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 id="pitch-title" class="font-serif-editorial text-lg font-bold text-[#0B1120]">AI 生成地块招商推介书</h3>
+        <button onclick="document.getElementById('pitchModal').classList.add('hidden');document.getElementById('pitchModal').classList.remove('flex')" class="p-1 text-slate-400 hover:text-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="pitch-body" class="text-xs leading-relaxed text-slate-700 space-y-3"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="showToast('推介书文本已复制到剪贴板！')" class="px-4 py-2 rounded-lg bg-[#C81E3A] text-white text-xs font-bold">复制推介文案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[2000] hidden bg-[#0B1120] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-2xl border border-white/15"></div>
+
+  <script>
+    const STATE = {
+      data: null,
+      map: null,
+      layers: { units: null, materials: null, history: null },
+      layerVisibility: { units: true, materials: true, history: true },
+      selectedMaterialId: null,
+      selectedHistoryId: 'his-01',
+      basketCaseIds: ['case-01', 'case-02'],
+      currentDiagnosis: null,
+      currentOutline: [],
+      aiConfig: { api_base: '', api_key: '', model: 'qwen-plus' },
+    };
+
+
+    // ==================== GitHub Pages Static Client Engine ====================
+    const STATIC_API = {
+      async bootstrap() {
+        const res = await fetch('./data/bootstrap.json');
+        return await res.json();
+      },
+      async uploadPhoto(payload) {
+        const unit = STATE.data.map_units.find(u => u.id === payload.unit_id) || STATE.data.map_units[0];
+        const lat = +(unit.lat + (Math.random() - 0.5) * 0.002).toFixed(5);
+        const lng = +(unit.lng + (Math.random() - 0.5) * 0.002).toFixed(5);
+        const name = payload.filename || 'site_photo.jpg';
+        const tags = ['横屏', '现状踏勘', '空间品质', unit.category_label];
+        if (/航拍|dji|uav/i.test(name)) tags.push('无人机航拍');
+        if (/施工|围挡|site/i.test(name)) tags.push('施工实景');
+        const mat = {
+          id: 'mat-' + Date.now(),
+          filename: name,
+          title: name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '),
+          project: unit.name,
+          unit_id: unit.id,
+          lat, lng,
+          captured_at: new Date().toLocaleString('zh-CN', { hour12: false }),
+          orientation: '横屏',
+          quality_score: 95,
+          duplicate_group: null,
+          tags: [...new Set(tags)].slice(0, 5),
+          ai_summary: `AI视觉解析完成，已自动提取空间坐标（${lat}, ${lng}）落位至「${unit.name}」，画面清晰度优良，可直接用于城市体检报告与方案配图。`,
+          img: payload.data_url,
+        };
+        return { status: 'ok', material: mat };
+      },
+      async searchMaterials(q) {
+        const query = (q || '').trim().toLowerCase();
+        if (!query) return { results: STATE.data.materials, intent: '展示全部已归档素材' };
+        const kws = query.split(/[\s,，。、]+/).filter(Boolean);
+        const res = STATE.data.materials.filter(m => {
+          const text = (m.title + ' ' + m.project + ' ' + m.orientation + ' ' + m.ai_summary + ' ' + m.tags.join(' ')).toLowerCase();
+          return kws.some(k => text.includes(k));
+        });
+        return { results: res, intent: `语义解析命中 ${res.length} 项空间素材（检索意图：${q}）` };
+      },
+      async policyRag(q) {
+        const policies = STATE.data.policies;
+        const ql = q.toLowerCase();
+        const scored = policies.map(p => {
+          let s = 0;
+          if (/管网|国债|排水|体检/.test(ql) && p.channel.includes('国债')) s += 30;
+          if (/专项债|借款|城中村|融资/.test(ql) && p.channel.includes('专项债')) s += 30;
+          if (/生态|eod|绿带|商业/.test(ql) && p.channel.includes('EOD')) s += 30;
+          if (/历史|容积率|招商|补助|火车站/.test(ql) && p.channel.includes('奖补')) s += 30;
+          return { s, p };
+        }).sort((a, b) => b.s - a.s);
+        const [p1, p2] = [scored[0].p, scored[1].p];
+        const answer = `### 政策匹配与争资包装建议（长沙火车站重点更新片区）\n\n**1. 首选资金渠道：${p1.channel}**\n- **政策依据**：${p1.title}（${p1.authority}，${p1.date}）\n- **支持力度**：${p1.support_ratio}\n- **核心要点**：${p1.summary}\n\n**2. 组合协同路径：${p2.channel}**\n- **政策依据**：${p2.title}\n- **实操建议**：依托长规院“先体检、后更新”成果，将公益性管网改造与周边经营性商业/停车资产打捆测算，构建投建营资金闭环。`;
+        return { answer, citations: [p1, p2] };
+      },
+      async generateDiagnosis(unitId, matIds, includeHistory) {
+        const unit = STATE.data.map_units.find(u => u.id === unitId) || STATE.data.map_units[0];
+        const mats = matIds.length ? STATE.data.materials.filter(m => matIds.includes(m.id)) : STATE.data.materials.slice(0, 3);
+        const radar_scores = { 空间品质: 64, 市政安全: 58, 交通接驳: 61, 历史风貌: includeHistory ? 82 : 70, 产业活力: 68, 社区宜居: 62 };
+        const evidence = mats.map(m => ({
+          material_title: m.title,
+          tags: m.tags.slice(0, 3),
+          finding: m.ai_summary,
+          severity: m.tags.some(t => ['交通混行', '立面老化', '管网隐患'].includes(t)) ? '高优先级' : '中优先级',
+        }));
+        const report_markdown = `# ${unit.name} · 现状诊断与城市体检分析报告\n> 编制支撑：中铁建工集团长规院 · 城新智脑 AI 体检引擎\n\n## 一、片区体检综合研判\n本单元位于**${unit.district}**，面积约 **${unit.area_mu} 亩**，基于“一张图”归档的 **${mats.length} 组** 实景影像与历史档案，识别出交通交织、设施老化与门户提质核心诉求。\n\n## 二、核心短板佐证\n` + evidence.map((e, i) => `- **${i+1}. [${e.severity}] ${e.material_title}**：${e.finding}`).join('\n');
+        return { unit, radar_scores, evidence, report_markdown, summary_brief: `${unit.name}现状体检已识别${evidence.length}项重点短板（市政底盘58分、空间品质64分），建议“站城立体缝合+国债争资+分期围挡施工”。` };
+      },
+      async generateOutline(projectName, skillMode, caseIds, diagSummary) {
+        const cases = STATE.data.benchmark_cases.filter(c => caseIds.includes(c.id));
+        const c0 = cases[0] || STATE.data.benchmark_cases[0];
+        const c1 = cases[cases.length - 1] || STATE.data.benchmark_cases[1];
+        return {
+          slides: [
+            { chapter: '01 项目背景与现状体检', title: `${projectName} · 现状痛点与体检诊断`, bullets: [diagSummary || '基于一张图多模态踏勘归档，精准定位空间与市政短板', '落实“先体检、后更新”原则，形成可落位问题清单', '锚定长沙门户形象与十五五更新管控要求'], layout_hint: '左图右文 · 现状雷达图+踏勘影像', matched_case: '芙蓉区韶光片区城市体检方法论' },
+            { chapter: '02 历史文脉与政策争资', title: '文脉基因延续与十五五投融资包装策略', bullets: ['对接旧长沙城市图志，划定历史风貌与视觉通廊保护红线', '组合申报超长期特别国债（管网/生命线）+ 地方专项债', '用足市级更新容积率奖励与总部产业招引扶持政策'], layout_hint: '双栏对比 · 古今图志+资金渠道矩阵', matched_case: '白果园—化龙池有机更新文脉管控' },
+            { chapter: '03 标杆对标与策划定位', title: `院内标杆经验复用：${c0.name.split('（')[0]}`, bullets: [`核心借鉴：${c0.highlights.slice(0, 52)}...`, `构建“${skillMode}”总体定位，实现公共提质与商业增值双赢`, '策划“枢纽客厅 + 活力商街 + 宜居社区”三大引擎'], layout_hint: '三栏卡片 · 集团案例资产图谱', matched_case: c0.name },
+            { chapter: '04 空间概念与业态布局', title: '总体空间结构、风貌引导与实景意向推演', bullets: ['地上地下立体缝合：打通地铁/高铁/公交零距离换乘', '留改拆精细分区：历史活化、社区适老化与低效用地腾挪', '植入海绵生态绿带与15分钟社区生活圈'], layout_hint: '全景大图 · AI渲染概念效果图', matched_case: c1.name },
+            { chapter: '05 施工协同与品质保障', title: '中铁建工“懂施工”前置校核与 AI 复核', bullets: ['核心枢纽不停运条件下的三阶段动态围挡与夜间错峰疏解', '提前规避老城深基坑支护及地下管线迁改冲突', '建设全周期 AI 复核，保障风貌与实施还原度 ≥94%'], layout_hint: '工程看板 · 施工分期+AI复核', matched_case: '中铁建工施工协同实践' },
+            { chapter: '06 业主联动与长效运营', title: '投建营一体化招商落地与五方共建闭环', bullets: ['核心地块数字化招商推介，精准招引总部与数字文创企业', '业主端透明同步征收、拨付、进度与工程安全态势', '民生听证 AI 自动聚类并分派施工/物管工单闭环响应'], layout_hint: '闭环架构 · 招商地块+听证看板', matched_case: '圭塘河溪悦荟投建营闭环模式' },
+          ]
+        };
+      },
+      async exportPptBrowser(projectName, skillMode, slides) {
+        const pptx = new PptxGenJS();
+        pptx.layout = 'LAYOUT_WIDE';
+        const s1 = pptx.addSlide();
+        s1.background = { color: '0B1120' };
+        s1.addShape(pptx.ShapeType.rect, { x: 0.8, y: 1.4, w: 0.12, h: 1.8, fill: { color: 'C81E3A' } });
+        s1.addText('CREC URBAN RENEWAL OS · CONCTTO 前策概念方案自动生成', { x: 1.1, y: 1.35, w: 10, h: 0.4, fontSize: 12, bold: true, color: 'E5C17B' });
+        s1.addText(projectName, { x: 1.1, y: 1.9, w: 11, h: 1.5, fontSize: 34, bold: true, color: 'FFFFFF' });
+        s1.addText(`前策模式：${skillMode}  |  中铁建工集团长沙市规划设计院`, { x: 1.1, y: 3.6, w: 10, h: 0.6, fontSize: 16, color: 'CBD5E1' });
+        slides.forEach((item, idx) => {
+          const sl = pptx.addSlide();
+          sl.background = { color: 'F6F5F1' };
+          sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.08, fill: { color: 'C81E3A' } });
+          sl.addText(item.chapter, { x: 0.7, y: 0.4, w: 8, h: 0.35, fontSize: 11, bold: true, color: 'C81E3A' });
+          sl.addText(item.title, { x: 0.7, y: 0.8, w: 11.8, h: 0.6, fontSize: 22, bold: true, color: '0B1120' });
+          sl.addShape(pptx.ShapeType.roundRect, { x: 0.7, y: 1.75, w: 7.6, h: 4.8, fill: { color: 'FFFFFF' }, line: { color: 'E2E8F0' } });
+          sl.addText(item.bullets.map(b => ({ text: '▪  ' + b + '\n\n', options: { fontSize: 14, color: '141A26' } })), { x: 1.0, y: 2.05, w: 7.0, h: 4.2, valign: 'top' });
+          sl.addShape(pptx.ShapeType.roundRect, { x: 8.6, y: 1.75, w: 4.0, h: 4.8, fill: { color: '0B1120' } });
+          sl.addText('AI 知识底座与图文配对', { x: 8.9, y: 2.1, w: 3.4, h: 0.4, fontSize: 11, bold: true, color: 'E5C17B' });
+          sl.addText('引用资产：\n' + (item.matched_case || '长规院城市更新案例库'), { x: 8.9, y: 2.6, w: 3.4, h: 1.2, fontSize: 13, bold: true, color: 'FFFFFF' });
+          sl.addText('推荐版式：\n' + item.layout_hint, { x: 8.9, y: 4.0, w: 3.4, h: 1.0, fontSize: 11, color: 'CBD5E1' });
+        });
+        await pptx.writeFile({ fileName: `${projectName}_AI概念方案汇报.pptx` });
+      },
+      async constructionAudit(unitName) {
+        return {
+          unit_name: unitName,
+          restoration_score: 94.2,
+          status: '基本达标（含1项细节整改提示）',
+          timestamp: new Date().toLocaleString('zh-CN', { hour12: false }),
+          checks: [
+            { item: '主方案空间轴线与广场铺装肌理一致性', score: 96.5, status: 'pass', detail: '完工航拍与审批主方案鸟瞰高度吻合，铺装分缝与广场尺度一致。' },
+            { item: '门窗型材与商业界面亮化控制指标', score: 88.0, status: 'warn', detail: '局部商业界面反光度略高于导则要求，建议采用哑光饰面微调。' },
+            { item: '地下管网与新增雨水口隐蔽工程合规', score: 94.2, status: 'pass', detail: '已按施工图完成敷设与盲道衔接，未破坏主立面完整性。' },
+            { item: '核心商圈分期围挡与交通疏解合规', score: 95.8, status: 'pass', detail: '满足不停运条件下的三阶段动态围挡与物流窗口要求。' },
+          ]
+        };
+      },
+      async submitVoice(author, role, content) {
+        let category = '民生运维', reply = '感谢建议！平台已建档并同步至属地街道与智慧物管团队跟进。';
+        if (/施工|围挡|噪音|交通|卸货/.test(content)) { category = '施工组织优化'; reply = 'AI工单已路由至【中铁建工施工项目部】，24小时内评估分时围挡优化措施。'; }
+        else if (/历史|红砖|老街|文化/.test(content)) { category = '历史文脉保护'; reply = '已同步至【长规院风貌管控专家组】，纳入历史街区AI风貌巡检清单。'; }
+        else if (/招商|租金|业态|商业|停车/.test(content)) { category = '招商与运营建议'; reply = '已推送至【片区投建营招商运营中心】，作为业态与停车优化参考。'; }
+        return { status: 'ok', voice: { id: 'v-' + Date.now(), author, role, rating: 5, category, sentiment: '正向建议', content, reply, time: new Date().toLocaleString('zh-CN', { hour12: false }) } };
+      }
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      const nav = document.getElementById('nav-' + viewId);
+      if (nav) nav.classList.add('active');
+      if (viewId === 'gis') {
+        if (!document.getElementById('gis-sub-atlas').classList.contains('hidden')) {
+          setTimeout(() => {
+            if (!STATE.map) initLeafletMap();
+            else STATE.map.invalidateSize();
+          }, 80);
+        }
+      }
+      lucide.createIcons();
+    }
+
+    function switchGisSubMode(mode) {
+      const modes = ['wuyi', 'oldcs', 'atlas'];
+      modes.forEach(m => {
+        document.getElementById('gis-sub-' + m).classList.toggle('hidden', m !== mode);
+        document.getElementById('gis-mode-' + m).className = m === mode
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0B1120] text-white transition flex items-center gap-1.5'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5';
+      });
+      const extLink = document.getElementById('gis-external-link');
+      if (mode === 'oldcs') {
+        const oldFrame = document.getElementById('oldcs-iframe');
+        if (oldFrame && oldFrame.getAttribute('src') === 'about:blank') {
+          oldFrame.setAttribute('src', oldFrame.getAttribute('data-src'));
+        }
+        if (extLink) extLink.href = 'https://old-changsha-atlas.pages.dev/?region=east&view=taiping';
+      } else if (mode === 'wuyi') {
+        if (extLink) extLink.href = 'https://124.220.40.203:7350/urban-renewal/site/';
+      }
+      if (mode === 'atlas') {
+        setTimeout(() => {
+          if (!STATE.map) initLeafletMap();
+          else STATE.map.invalidateSize();
+        }, 80);
+      }
+      lucide.createIcons();
+    }
+
+    function autoDismissWuyiIntro(iframe) {
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        const enterBtn = doc.getElementById('introEnter');
+        if (enterBtn) enterBtn.click();
+        const intro = doc.getElementById('intro');
+        if (intro) intro.style.display = 'none';
+      } catch (e) {}
+    }
+
+    function switchInspectorTab(tab) {
+      document.getElementById('inspector-detail').classList.toggle('hidden', tab !== 'detail');
+      document.getElementById('inspector-history').classList.toggle('hidden', tab !== 'history');
+      document.getElementById('insp-tab-detail').className = tab === 'detail'
+        ? 'flex-1 py-3 border-b-2 border-[#C81E3A] text-[#0B1120]'
+        : 'flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-700';
+      document.getElementById('insp-tab-history').className = tab === 'history'
+        ? 'flex-1 py-3 border-b-2 border-[#B48A3E] text-[#0B1120]'
+        : 'flex-1 py-3 border-b-2 border-transparent text-slate-400 hover:text-slate-700';
+    }
+
+    function switchKnowledgeTab(tab) {
+      document.getElementById('knowledge-cases').classList.toggle('hidden', tab !== 'cases');
+      document.getElementById('knowledge-policy').classList.toggle('hidden', tab !== 'policy');
+      document.getElementById('kn-tab-cases').className = tab === 'cases'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+      document.getElementById('kn-tab-policy').className = tab === 'policy'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+    }
+
+    function switchStudioTab(tab) {
+      document.getElementById('studio-diagnosis').classList.toggle('hidden', tab !== 'diagnosis');
+      document.getElementById('studio-scenario2').classList.toggle('hidden', tab !== 'scenario2');
+      document.getElementById('st-tab-diagnosis').className = tab === 'diagnosis'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+      document.getElementById('st-tab-scenario2').className = tab === 'scenario2'
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-[#0B1120] text-white transition'
+        : 'px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+      if (tab === 'scenario2' && STATE.currentOutline.length === 0) {
+        generateScenario2Outline();
+      }
+    }
+
+    // ==================== Bootstrap ====================
+    async function bootstrap() {
+      STATE.data = await STATIC_API.bootstrap();
+      document.getElementById('kpi-materials').innerHTML = `${STATE.data.kpis.archived_materials} <span class="text-xs font-normal text-slate-400">组影像</span>`;
+      renderMaterialList(STATE.data.materials);
+      selectMaterial(STATE.data.materials[0].id);
+      renderHistoryInspector();
+      renderCases('全部');
+      renderPolicyCards();
+      renderDiagnosisControls();
+      renderBasketChips();
+      renderVoices();
+      runConstructionAudit();
+      lucide.createIcons();
+    }
+
+    // ==================== Leaflet GIS Map ====================
+    function initLeafletMap() {
+      STATE.map = L.map('leaflet-map', { zoomControl: false }).setView([28.1950, 113.0115], 15);
+      L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+        subdomains: ['1', '2', '3', '4'],
+        attribution: '&copy; 高德地图 · 城新智脑 GIS',
+        maxZoom: 18,
+      }).addTo(STATE.map);
+
+      // Redline Polygon for Changsha Railway Station Renewal Area
+      const redlineCoords = [
+        [28.2045, 113.0040],
+        [28.2040, 113.0210],
+        [28.1870, 113.0205],
+        [28.1865, 113.0035],
+      ];
+      L.polygon(redlineCoords, {
+        color: '#C81E3A',
+        weight: 3,
+        dashArray: '8, 6',
+        fillColor: '#C81E3A',
+        fillOpacity: 0.06,
+      }).addTo(STATE.map);
+
+      STATE.layers.units = L.layerGroup().addTo(STATE.map);
+      STATE.layers.materials = L.layerGroup().addTo(STATE.map);
+      STATE.layers.history = L.layerGroup().addTo(STATE.map);
+
+      refreshMapMarkers();
+    }
+
+    function refreshMapMarkers(filteredMaterials = null) {
+      if (!STATE.map) return;
+      STATE.layers.units.clearLayers();
+      STATE.layers.materials.clearLayers();
+      STATE.layers.history.clearLayers();
+
+      STATE.data.map_units.forEach(u => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="width:28px;height:28px;background:${u.color};">${u.name.slice(0,1)}</div>`,
+          iconSize: [28, 28],
+        });
+        L.marker([u.lat, u.lng], { icon })
+          .bindPopup(`<div style="min-width:190px"><b>${u.name}</b><br/><span style="color:#64748b;font-size:11px">${u.district} · ${u.status} (${u.progress}%)</span><br/><span style="color:#C81E3A;font-weight:700;font-size:12px">概算 ${u.invest} 亿</span></div>`)
+          .addTo(STATE.layers.units);
+      });
+
+      const mats = filteredMaterials || STATE.data.materials;
+      mats.forEach(m => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="width:26px;height:26px;background:#C81E3A;border-radius:99px;">图</div>`,
+          iconSize: [26, 26],
+        });
+        const mk = L.marker([m.lat, m.lng], { icon }).addTo(STATE.layers.materials);
+        mk.on('click', () => {
+          selectMaterial(m.id);
+          switchInspectorTab('detail');
+        });
+      });
+
+      STATE.data.historical_atlas.forEach(h => {
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="width:28px;height:28px;background:#B48A3E;">史</div>`,
+          iconSize: [28, 28],
+        });
+        const mk = L.marker([h.lat, h.lng], { icon }).addTo(STATE.layers.history);
+        mk.on('click', () => {
+          STATE.selectedHistoryId = h.id;
+          renderHistoryInspector();
+          switchInspectorTab('history');
+        });
+      });
+    }
+
+    function toggleGisLayer(name) {
+      if (!STATE.map) return;
+      STATE.layerVisibility[name] = !STATE.layerVisibility[name];
+      const btn = document.getElementById('layer-btn-' + name);
+      if (STATE.layerVisibility[name]) {
+        STATE.layers[name].addTo(STATE.map);
+        btn.classList.remove('opacity-40');
+      } else {
+        STATE.map.removeLayer(STATE.layers[name]);
+        btn.classList.add('opacity-40');
+      }
+    }
+
+    function resetGisMap() {
+      if (STATE.map) STATE.map.setView([28.1950, 113.0115], 15);
+    }
+
+    // ==================== Material Archive & Upload ====================
+    function renderMaterialList(list) {
+      document.getElementById('mat-count-pill').textContent = `${list.length} 组`;
+      const container = document.getElementById('gis-material-list');
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">未找到匹配素材，请尝试更换关键词</div>`;
+        return;
+      }
+      container.innerHTML = list.map(m => `
+        <div onclick="selectMaterial('${m.id}'); focusMapOn(${m.lat}, ${m.lng})" class="p-2.5 rounded-xl border ${STATE.selectedMaterialId === m.id ? 'border-[#C81E3A] bg-rose-50/40' : 'border-slate-100 bg-white hover:border-slate-300'} cursor-pointer transition flex gap-2.5">
+          <img src="${m.img}" class="w-16 h-14 rounded-lg object-cover flex-shrink-0 bg-slate-100" />
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-[#0B1120] truncate">${m.title}</p>
+            <p class="text-[10px] text-slate-400 truncate mt-0.5">${m.project}</p>
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              ${m.tags.slice(0,2).map(t => `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${t}</span>`).join('')}
+              ${m.duplicate_group ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">去重提示</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function focusMapOn(lat, lng) {
+      if (STATE.map) STATE.map.flyTo([lat, lng], 16, { duration: 0.6 });
+    }
+
+    function selectMaterial(id) {
+      STATE.selectedMaterialId = id;
+      const m = STATE.data.materials.find(x => x.id === id);
+      if (!m) return;
+      renderMaterialList(STATE.data.materials);
+      document.getElementById('inspector-detail').innerHTML = `
+        <div class="rounded-xl overflow-hidden border border-slate-200 relative">
+          <img src="${m.img}" class="w-full h-44 object-cover" />
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-mono-tech font-bold bg-[#0B1120]/85 text-white px-2 py-0.5 rounded">清晰度 ${m.quality_score} 分</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-mono-tech text-[#C81E3A] font-bold">${m.filename}</span>
+          <h4 class="font-bold text-sm text-[#0B1120] mt-0.5">${m.title}</h4>
+          <p class="text-[11px] text-slate-500 mt-1">关联单元：${m.project}</p>
+          <p class="text-[10px] font-mono-tech text-slate-400 mt-0.5">坐标：${m.lat}, ${m.lng} · ${m.orientation} · ${m.captured_at}</p>
+        </div>
+        ${m.duplicate_group ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium">⚡ ${m.duplicate_group}</div>` : ''}
+        <div>
+          <p class="text-[11px] font-bold text-slate-700 mb-1.5">AI 自动生成语义标签</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${m.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#F6F5F1] border border-slate-200 text-slate-700"># ${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0B1120] text-slate-200 text-xs leading-relaxed">
+          <p class="text-[10px] font-mono-tech text-[#E5C17B] mb-1">AI VISUAL DIAGNOSIS</p>
+          ${m.ai_summary}
+        </div>
+        <button onclick="switchView('ai-studio'); switchStudioTab('diagnosis')" class="w-full py-2.5 rounded-xl bg-[#C81E3A] text-white text-xs font-bold hover:bg-[#A61730] transition">送入 AI 体检报告生成 →</button>
+      `;
+    }
+
+    async function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast('正在进行多模态 AI 打标、坐标提取与去重检测...');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const data = await STATIC_API.uploadPhoto({ filename: file.name, data_url: reader.result, unit_id: 1 });
+        if (data.material) {
+          STATE.data.materials.unshift(data.material);
+          STATE.data.kpis.archived_materials += 1;
+          document.getElementById('kpi-materials').innerHTML = `${STATE.data.kpis.archived_materials} <span class="text-xs font-normal text-slate-400">组影像</span>`;
+          renderMaterialList(STATE.data.materials);
+          renderDiagnosisControls();
+          refreshMapMarkers();
+          selectMaterial(data.material.id);
+          focusMapOn(data.material.lat, data.material.lng);
+          showToast('照片已成功落图并完成 AI 自动打标！');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runMaterialSearch() {
+      const q = document.getElementById('gis-search-input').value;
+      const data = await STATIC_API.searchMaterials(q);
+      const intentEl = document.getElementById('gis-search-intent');
+      intentEl.textContent = data.intent;
+      intentEl.classList.remove('hidden');
+      renderMaterialList(data.results);
+      refreshMapMarkers(data.results);
+      if (data.results.length) {
+        selectMaterial(data.results[0].id);
+        focusMapOn(data.results[0].lat, data.results[0].lng);
+      }
+    }
+
+    // ==================== Historical Atlas Before/After Slider ====================
+    function renderHistoryInspector() {
+      const h = STATE.data.historical_atlas.find(x => x.id === STATE.selectedHistoryId) || STATE.data.historical_atlas[0];
+      document.getElementById('inspector-history').innerHTML = `
+        <div class="space-y-2">
+          <p class="text-[10px] font-mono-tech text-[#B48A3E] font-bold">OLD CHANGSHA ATLAS · ${h.archive_code}</p>
+          <h4 class="font-serif-editorial font-bold text-sm text-[#0B1120]">${h.name}</h4>
+          <p class="text-[11px] text-slate-500">${h.location} · ${h.era}</p>
+        </div>
+        <div class="ba-container rounded-xl h-52 border border-slate-200 shadow-inner" id="ba-box">
+          <img src="${h.new_img}" class="w-full h-full object-cover" />
+          <div class="ba-after" id="ba-after" style="width:50%;">
+            <img src="${h.old_img}" class="w-full h-full object-cover max-w-none" style="width:100%; filter:sepia(0.35) contrast(1.05);" />
+          </div>
+          <div class="ba-handle" id="ba-handle" style="left:50%;"></div>
+          <span class="absolute top-2 left-2 bg-[#0B1120]/80 text-[#E5C17B] text-[10px] font-bold px-2 py-0.5 rounded">历史旧照</span>
+          <span class="absolute top-2 right-2 bg-[#C81E3A]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded">2026 现状</span>
+          <input type="range" min="0" max="100" value="50" oninput="updateBaSlider(this.value)" class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20" />
+        </div>
+        <p class="text-[10px] text-center text-slate-400">← 左右拖动滑块，实时对照历史与现状风貌 →</p>
+        <div class="p-3.5 rounded-xl bg-[#F6F5F1] border border-slate-200 text-xs text-slate-700 leading-relaxed">${h.note}</div>
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-600">切换历史机位档案</p>
+          ${STATE.data.historical_atlas.map(item => `
+            <button onclick="STATE.selectedHistoryId='${item.id}'; renderHistoryInspector(); focusMapOn(${item.lat}, ${item.lng})" class="w-full text-left px-3 py-2 rounded-lg text-xs border ${item.id === h.id ? 'border-[#B48A3E] bg-amber-50/60 font-bold' : 'border-slate-200 bg-white'}">
+              ${item.name}
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateBaSlider(val) {
+      document.getElementById('ba-after').style.width = val + '%';
+      document.getElementById('ba-handle').style.left = val + '%';
+    }
+
+    // ==================== Benchmark Cases & Policy RAG ====================
+    function renderCases(pillar) {
+      const list = pillar === '全部' ? STATE.data.benchmark_cases : STATE.data.benchmark_cases.filter(c => c.pillar === pillar);
+      document.getElementById('cases-grid').innerHTML = list.map(c => {
+        const inBasket = STATE.basketCaseIds.includes(c.id);
+        return `
+          <div class="paper-card rounded-2xl overflow-hidden flex flex-col">
+            <div class="h-44 overflow-hidden relative">
+              <img src="${c.img}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 text-[10px] font-bold bg-[#0B1120]/85 text-white px-2.5 py-1 rounded-md">${c.pillar}</span>
+              <span class="absolute bottom-3 left-3 text-[10px] font-semibold bg-white/92 text-[#0B1120] px-2 py-0.5 rounded">${c.award}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="font-bold text-sm text-[#0B1120] leading-snug">${c.name}</h3>
+                <p class="text-[11px] text-slate-400 mt-1">${c.location} · ${c.scale}</p>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${c.highlights}</p>
+                <div class="mt-2.5 p-2.5 rounded-lg bg-[#F6F5F1] text-[11px] text-slate-600">
+                  <strong class="text-[#4F46E5]">施工协同：</strong>${c.construction_sync}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                <div class="flex flex-wrap gap-1">${c.tags.slice(0,2).map(t => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${t}</span>`).join('')}</div>
+                <button onclick="toggleBasket('${c.id}')" class="text-xs font-bold px-3 py-1.5 rounded-lg transition ${inBasket ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#0B1120] text-white hover:bg-[#C81E3A]'}">
+                  ${inBasket ? '✓ 已入参考篮' : '+ 加入参考篮'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateBasketUI();
+    }
+
+    function filterCases(pillar) {
+      document.querySelectorAll('.case-filter-btn').forEach(b => {
+        b.className = 'case-filter-btn px-3.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-medium hover:border-[#C81E3A]';
+      });
+      event.target.className = 'case-filter-btn px-3.5 py-1.5 rounded-lg bg-[#0B1120] text-white font-semibold';
+      renderCases(pillar);
+    }
+
+    function toggleBasket(id) {
+      if (STATE.basketCaseIds.includes(id)) {
+        STATE.basketCaseIds = STATE.basketCaseIds.filter(x => x !== id);
+      } else {
+        STATE.basketCaseIds.push(id);
+      }
+      renderCases('全部');
+      renderBasketChips();
+    }
+
+    function updateBasketUI() {
+      const cnt = STATE.basketCaseIds.length;
+      const badge = document.getElementById('basket-badge');
+      badge.textContent = cnt;
+      badge.classList.toggle('hidden', cnt === 0);
+      document.getElementById('basket-inline-count').textContent = cnt;
+    }
+
+    function renderBasketChips() {
+      const cases = STATE.data.benchmark_cases.filter(c => STATE.basketCaseIds.includes(c.id));
+      document.getElementById('s2-basket-chips').innerHTML = cases.length
+        ? cases.map(c => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-[#0B1120]">${c.name.split('（')[0]}</span>`).join('')
+        : `<span class="text-slate-400">未选择案例，默认匹配集团核心标杆</span>`;
+    }
+
+    function renderPolicyCards() {
+      document.getElementById('policy-cards-list').innerHTML = STATE.data.policies.map(p => `
+        <div onclick="askPolicyQuick('请详细解读《${p.title}》如何用于长沙火车站片区争资包装？')" class="p-3.5 rounded-xl bg-[#F6F5F1] hover:bg-rose-50/50 border border-slate-200/80 hover:border-[#C81E3A]/40 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold text-[#C81E3A] bg-white px-2 py-0.5 rounded border border-rose-100">${p.channel}</span>
+            <span class="text-[10px] font-mono-tech text-slate-400">${p.date}</span>
+          </div>
+          <h4 class="font-bold text-xs text-[#0B1120] leading-snug">${p.title}</h4>
+          <p class="text-[11px] text-slate-500 mt-1">${p.support_ratio}</p>
+        </div>
+      `).join('');
+    }
+
+    function askPolicyQuick(q) {
+      document.getElementById('policy-input').value = q;
+      sendPolicyQuery();
+    }
+
+    async function sendPolicyQuery() {
+      const input = document.getElementById('policy-input');
+      const q = input.value.trim();
+      if (!q) return;
+      const box = document.getElementById('policy-chat-box');
+      box.innerHTML += `<div class="flex justify-end"><div class="bg-[#0B1120] text-white text-xs px-4 py-2.5 rounded-2xl max-w-[82%]">${q}</div></div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      const data = await STATIC_API.policyRag(q);
+      const formatted = data.answer
+        .replace(/^###\s+(.*)$/gm, '<h4 class="font-bold text-sm text-[#0B1120] mb-1.5">$1</h4>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-[#0B1120]">$1</strong>')
+        .replace(/\n/g, '<br/>');
+      box.innerHTML += `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs leading-relaxed text-slate-700 shadow-sm space-y-2">
+          <div>${formatted}</div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+            ${data.citations.map(c => `<span class="text-[10px] px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">引用：${c.title}</span>`).join('')}
+          </div>
+        </div>
+      `;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ==================== AI Studio: Diagnosis Report ====================
+    function renderDiagnosisControls() {
+      document.getElementById('diag-unit-select').innerHTML = STATE.data.map_units.map(u =>
+        `<option value="${u.id}">${u.name}（${u.district}）</option>`
+      ).join('');
+      document.getElementById('diag-material-checks').innerHTML = STATE.data.materials.map(m => `
+        <label class="flex items-center gap-2.5 p-2 rounded-lg bg-[#F6F5F1] border border-slate-200/70 text-xs cursor-pointer">
+          <input type="checkbox" value="${m.id}" checked class="diag-mat-cb accent-[#C81E3A]" />
+          <img src="${m.img}" class="w-9 h-8 rounded object-cover" />
+          <span class="truncate flex-1 font-medium">${m.title}</span>
+        </label>
+      `).join('');
+    }
+
+    function buildRadarSvg(scores) {
+      const keys = Object.keys(scores);
+      const vals = Object.values(scores);
+      const cx = 110, cy = 110, r = 74;
+      const pts = vals.map((v, i) => {
+        const ang = (Math.PI * 2 * i) / keys.length - Math.PI / 2;
+        const dist = (v / 100) * r;
+        return [cx + dist * Math.cos(ang), cy + dist * Math.sin(ang)];
+      });
+      const poly = pts.map(p => p.join(',')).join(' ');
+      const gridRings = [0.33, 0.66, 1].map(f => {
+        const gpts = keys.map((_, i) => {
+          const ang = (Math.PI * 2 * i) / keys.length - Math.PI / 2;
+          return `${cx + r * f * Math.cos(ang)},${cy + r * f * Math.sin(ang)}`;
+        }).join(' ');
+        return `<polygon points="${gpts}" fill="none" stroke="#CBD5E1" stroke-width="1"/>`;
+      }).join('');
+      const labels = keys.map((k, i) => {
+        const ang = (Math.PI * 2 * i) / keys.length - Math.PI / 2;
+        const lx = cx + (r + 22) * Math.cos(ang);
+        const ly = cy + (r + 16) * Math.sin(ang);
+        return `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="10" fill="#334155" font-weight="600">${k} ${vals[i]}</text>`;
+      }).join('');
+      return `<svg viewBox="0 0 220 220" class="w-full max-w-[230px] mx-auto">${gridRings}<polygon points="${poly}" fill="rgba(200,30,58,0.18)" stroke="#C81E3A" stroke-width="2"/>${labels}</svg>`;
+    }
+
+    async function generateDiagnosisReport() {
+      const unitId = parseInt(document.getElementById('diag-unit-select').value, 10);
+      const matIds = Array.from(document.querySelectorAll('.diag-mat-cb:checked')).map(el => el.value);
+      const includeHistory = document.getElementById('diag-include-history').checked;
+      showToast('AI 正在解析多模态影像并生成城市体检分析报告...');
+
+      const data = await STATIC_API.generateDiagnosis(unitId, matIds, includeHistory);
+      STATE.currentDiagnosis = data;
+
+      document.getElementById('diag-result-area').innerHTML = `
+        <div class="md:col-span-5 p-4 rounded-2xl bg-[#F6F5F1] border border-slate-200/70 space-y-3">
+          <p class="text-[11px] font-bold text-center text-[#0B1120]">六维城市体检评估雷达图</p>
+          ${buildRadarSvg(data.radar_scores)}
+          <div class="p-3 rounded-xl bg-white text-[11px] text-slate-600 leading-relaxed border border-slate-100">
+            <strong class="text-[#C81E3A]">AI 核心研判：</strong>${data.summary_brief}
+          </div>
+        </div>
+        <div class="md:col-span-7 space-y-3">
+          <p class="text-xs font-bold text-[#0B1120]">影像短板佐证清单（${data.evidence.length} 项）</p>
+          ${data.evidence.map(e => `
+            <div class="p-3 rounded-xl bg-white border border-slate-200/80 text-xs">
+              <div class="flex justify-between items-center mb-1">
+                <span class="font-bold text-[#0B1120]">${e.material_title}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-bold ${e.severity === '高优先级' ? 'bg-rose-50 text-[#C81E3A]' : 'bg-amber-50 text-amber-700'}">${e.severity}</span>
+              </div>
+              <p class="text-slate-600 leading-relaxed">${e.finding}</p>
+            </div>
+          `).join('')}
+          <div class="p-3.5 rounded-xl bg-[#0B1120] text-slate-200 text-[11px] font-mono-tech whitespace-pre-wrap max-h-52 overflow-y-auto custom-scroll">${data.report_markdown}</div>
+        </div>
+      `;
+    }
+
+    function downloadDiagnosisMd() {
+      if (!STATE.currentDiagnosis) return showToast('请先生成体检报告');
+      const blob = new Blob([STATE.currentDiagnosis.report_markdown], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${STATE.currentDiagnosis.unit.name}_城市体检分析报告.md`;
+      a.click();
+    }
+
+    function pushDiagnosisToScenario2() {
+      if (STATE.currentDiagnosis) {
+        document.getElementById('s2-project-name').value = STATE.currentDiagnosis.unit.name + '概念方案';
+        document.getElementById('s2-diag-summary').value = STATE.currentDiagnosis.summary_brief;
+      }
+      switchStudioTab('scenario2');
+      generateScenario2Outline();
+    }
+
+    // ==================== AI Studio: Scenario 2 PPT Agent ====================
+    async function generateScenario2Outline() {
+      const projectName = document.getElementById('s2-project-name').value.trim() || '长沙城市更新概念方案';
+      const skillMode = document.getElementById('s2-skill-mode').value;
+      const diagSummary = document.getElementById('s2-diag-summary').value;
+      showToast('课题场景二智能体正在解析前置资料并生成大纲...');
+
+      const data = await STATIC_API.generateOutline(projectName, skillMode, STATE.basketCaseIds, diagSummary);
+      STATE.currentOutline = data.slides;
+      renderScenario2Outline();
+    }
+
+    function renderScenario2Outline() {
+      document.getElementById('s2-outline-list').innerHTML = STATE.currentOutline.map((s, idx) => `
+        <div class="p-4 rounded-xl bg-[#F6F5F1] border border-slate-200/90 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-mono-tech font-bold text-[#C81E3A] uppercase">${s.chapter}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-500">图文配对：${s.layout_hint}</span>
+          </div>
+          <input type="text" value="${s.title}" onchange="STATE.currentOutline[${idx}].title = this.value" class="w-full text-xs font-bold text-[#0B1120] bg-white px-3 py-1.5 rounded-lg border border-slate-200" />
+          <div class="space-y-1.5">
+            ${s.bullets.map((b, bi) => `
+              <input type="text" value="${b}" onchange="STATE.currentOutline[${idx}].bullets[${bi}] = this.value" class="w-full text-[11px] text-slate-700 bg-white/80 px-3 py-1.5 rounded-lg border border-slate-200/70" />
+            `).join('')}
+          </div>
+          <p class="text-[10px] text-emerald-700 font-medium">✓ 已自动挂载知识资产：${s.matched_case || '长规院城市更新案例库'}</p>
+        </div>
+      `).join('');
+    }
+
+    async function exportScenario2PPT() {
+      if (!STATE.currentOutline.length) await generateScenario2Outline();
+      const btn = document.getElementById('btn-export-ppt');
+      btn.disabled = true;
+      btn.innerHTML = '正在编译高定版式 .pptx ...';
+      try {
+        await STATIC_API.exportPptBrowser(
+          document.getElementById('s2-project-name').value.trim() || '长沙城市更新概念方案',
+          document.getElementById('s2-skill-mode').value,
+          STATE.currentOutline
+        );
+        showToast('🎉 可编辑汇报 PPT (.pptx) 已生成并下载！');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> 一键导出可编辑汇报 PPT (.pptx)';
+        lucide.createIcons();
+      }
+    }
+
+    // ==================== Construction Audit (Scenario 10) ====================
+    function handleSiteAuditUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('audit-site-preview').src = reader.result;
+        runConstructionAudit(file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runConstructionAudit(filename = 'site_redbrick_01.jpg') {
+      const data = await STATIC_API.constructionAudit('长沙火车站东西广场及车站路提质改造');
+      document.getElementById('audit-result-panel').innerHTML = `
+        <div class="p-4 rounded-xl bg-[#0B1120] text-white flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-mono-tech text-[#E5C17B]">MULTI-MODAL AI RESTORATION SCORE</p>
+            <p class="text-sm font-bold mt-0.5">${data.unit_name} · ${data.status}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-mono-tech text-3xl font-black text-emerald-400">${data.restoration_score}%</p>
+            <p class="text-[10px] text-slate-400">${data.timestamp}</p>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-3">
+          ${data.checks.map(c => `
+            <div class="p-3.5 rounded-xl border ${c.status === 'pass' ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-amber-50/70 border-amber-200'} text-xs">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-[#0B1120]">${c.item}</span>
+                <span class="font-mono-tech ${c.status === 'pass' ? 'text-emerald-700' : 'text-amber-700'}">${c.score}%</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${c.detail}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== Operations: Pitch & Voices ====================
+    function openPitchModal(title) {
+      document.getElementById('pitch-title').textContent = `AI 地块招商推介书 · ${title}`;
+      document.getElementById('pitch-body').innerHTML = `
+        <p><strong>一、 区位与核心资产价值：</strong>本项目坐落于长沙核心门户枢纽，享双地铁+普铁立体换乘红利，已完成前期体检与控规优化，具备“即拿即建、建营同步”优势。</p>
+        <p><strong>二、 政策与资金叠加红利：</strong>精准匹配《长沙市火车站片区城市更新产业招引扶持办法》，新入驻总部企业最高可享 <strong>5000 万元</strong> 落户补助，并可叠加历史风貌保护容积率奖励及十五五专项债/EOD 绿色金融支持。</p>
+        <p><strong>三、 中铁建工投建营护航：</strong>由长规院与中铁建工提供“策划-规划-施工-智慧运维”全周期驻点管家服务，审批周期缩短 35%，确保投资回报率与资产长效保值增值。</p>
+      `;
+      const m = document.getElementById('pitchModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderVoices() {
+      document.getElementById('voices-list').innerHTML = STATE.data.voices.map(v => `
+        <div class="paper-card rounded-2xl p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="font-bold text-sm text-[#0B1120]">${v.author}</span>
+                <span class="text-[11px] text-slate-400 ml-1.5">${v.role}</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-50 text-[#C81E3A] font-bold">${v.category}</span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed italic">“${v.content}”</p>
+            ${v.img ? `<img src="${v.img}" class="mt-2.5 w-full h-32 object-cover rounded-xl border border-slate-200" />` : ''}
+          </div>
+          <div class="pt-3 border-t border-slate-100 text-[11px]">
+            <p class="font-bold text-emerald-700 mb-0.5">✓ AI 工单分派与官方响应：</p>
+            <p class="text-slate-500">${v.reply}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitVoice() {
+      const content = document.getElementById('voice-content').value.trim();
+      if (!content) return showToast('请输入建议内容');
+      const data = await STATIC_API.submitVoice(document.getElementById('voice-author').value.trim() || '片区代表', document.getElementById('voice-role').value.trim() || '热心市民', content);
+      if (data.voice) {
+        STATE.data.voices.unshift(data.voice);
+        document.getElementById('voice-content').value = '';
+        renderVoices();
+        showToast(`已提交！AI 自动归类为【${data.voice.category}】并生成闭环回复`);
+      }
+    }
+
+    // ==================== Settings Modal ====================
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveSettings() {
+      STATE.aiConfig = {
+        api_base: document.getElementById('cfg-api-base').value.trim(),
+        api_key: document.getElementById('cfg-api-key').value.trim(),
+        model: document.getElementById('cfg-model').value.trim() || 'qwen-plus',
+      };
+      document.getElementById('ai-status-text').textContent = STATE.aiConfig.api_key ? '云端大模型已连接' : '双模 AI 就绪';
+      closeSettingsModal();
+      showToast('AI 引擎配置已保存');
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

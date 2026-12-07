@@ -1,0 +1,519 @@
+{
+  "kpis": {
+    "projects_count": 12,
+    "total_investment_bn": 128.5,
+    "expropriation_rate": 88.5,
+    "safety_days": 1254,
+    "benefited_households_k": 32.8,
+    "archived_materials": 186,
+    "efficiency_gain_pct": 45
+  },
+  "map_units": [
+    {
+      "id": 1,
+      "name": "长沙火车站东西广场及车站路提质改造（实证档案）",
+      "district": "芙蓉区 · 核心枢纽（L:\\火车站）",
+      "category": "hub",
+      "category_label": "枢纽/交通",
+      "color": "#4F46E5",
+      "invest": 3.2,
+      "status": "已竣工验收",
+      "progress": 100,
+      "lat": 28.1955,
+      "lng": 113.0095,
+      "x": 49,
+      "y": 46,
+      "area_mu": 48.5,
+      "summary": "统筹东西广场与车站路综合提质：设置南北各3条社会车辆送客车道与专用的士即停即走通道，实施城际站与国际商贸中心立面亮化，已完成竣工航拍与工程质量验收。",
+      "img": "./hcz-assets/main_plan_render.jpg"
+    },
+    {
+      "id": 2,
+      "name": "火车站东广场交通优化与国际商贸中心亮化",
+      "district": "芙蓉区 · 东广场单元",
+      "category": "facade",
+      "category_label": "建筑提质",
+      "color": "#C81E3A",
+      "invest": 0.8,
+      "status": "已完工",
+      "progress": 100,
+      "lat": 28.194,
+      "lng": 113.0145,
+      "x": 52,
+      "y": 58,
+      "area_mu": 22.0,
+      "summary": "梳理高架与环线辅道进出站流线，采用12W/18W LED洗墙灯与72W/150W投光灯重塑城际主楼与国际商贸中心门户夜景形象。",
+      "img": "./hcz-assets/east_aerial_render.jpg"
+    },
+    {
+      "id": 3,
+      "name": "京广铁路沿线生态绿带",
+      "district": "芙蓉区 · 生态缝合",
+      "category": "ecology",
+      "category_label": "生态/市政",
+      "color": "#0F766E",
+      "invest": 1.5,
+      "status": "方案设计",
+      "progress": 35,
+      "lat": 28.2035,
+      "lng": 113.0085,
+      "x": 38,
+      "y": 32,
+      "area_mu": 65.0,
+      "summary": "缝合铁路分割的城市灰空间，植入海绵城市下沉绿地、慢行步道与社区口袋公园。",
+      "img": "https://images.unsplash.com/photo-1506765515384-028b60a970df?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": 4,
+      "name": "朝阳社区老旧小区有机更新",
+      "district": "芙蓉区 · 民生居住",
+      "category": "community",
+      "category_label": "社区更新",
+      "color": "#1D4ED8",
+      "invest": 0.5,
+      "status": "施工中",
+      "progress": 64,
+      "lat": 28.1882,
+      "lng": 113.0055,
+      "x": 36,
+      "y": 64,
+      "area_mu": 31.2,
+      "summary": "涉及42栋老旧家属楼，统筹雨污分流管网改造、适老化电梯加装与智慧社区安防托育。",
+      "img": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": 5,
+      "name": "阿波罗商业广场产业焕新",
+      "district": "芙蓉区 · 商业资产",
+      "category": "commerce",
+      "category_label": "产业商业",
+      "color": "#B48A3E",
+      "invest": 1.2,
+      "status": "施工中",
+      "progress": 58,
+      "lat": 28.198,
+      "lng": 113.0155,
+      "x": 62,
+      "y": 40,
+      "area_mu": 19.8,
+      "summary": "激活老牌商业地标存量资产，引入数字文创与总部办公，实现片区商业活力升级。",
+      "img": "https://images.unsplash.com/photo-1590487988256-9ed24133863e?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": 6,
+      "name": "铁路文化博物馆与红砖修缮",
+      "district": "芙蓉区 · 文脉传承",
+      "category": "heritage",
+      "category_label": "历史文脉",
+      "color": "#C81E3A",
+      "invest": 0.7,
+      "status": "方案设计",
+      "progress": 42,
+      "lat": 28.1942,
+      "lng": 113.0138,
+      "x": 56,
+      "y": 50,
+      "area_mu": 14.5,
+      "summary": "保留原有红砖工业风貌与老站台记忆，结合AI风貌审核与修缮工艺，打造铁路主题文创地标。",
+      "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": 7,
+      "name": "五一东村品质提升示范点",
+      "district": "芙蓉区 · 民生居住",
+      "category": "community",
+      "category_label": "社区更新",
+      "color": "#1D4ED8",
+      "invest": 0.6,
+      "status": "已完工",
+      "progress": 92,
+      "lat": 28.193,
+      "lng": 113.0068,
+      "x": 42,
+      "y": 53,
+      "area_mu": 26.0,
+      "summary": "完成楼道结构加固、加装电梯及微空间微改造，成为片区老旧小区长效物管样板。",
+      "img": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": 8,
+      "name": "友谊商店商务核心地块 A-01",
+      "district": "芙蓉区 · 招商核心",
+      "category": "commerce",
+      "category_label": "产业商业",
+      "color": "#B48A3E",
+      "invest": 2.5,
+      "status": "前期招商",
+      "progress": 25,
+      "lat": 28.2008,
+      "lng": 113.0195,
+      "x": 70,
+      "y": 35,
+      "area_mu": 34.0,
+      "summary": "袁家岭中央商务区联动更新节点，规划220米商务地标，已完成腾地，面向全球招引总部企业。",
+      "img": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80"
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat-hcz-01",
+      "filename": "DJI_0047.JPG（L:\\火车站\\车站路\\2020.8.5车站路）",
+      "title": "车站路现状无人机航拍（自动提取大疆 EXIF GPS）",
+      "project": "长沙火车站东西广场及车站路提质改造（实证档案）",
+      "unit_id": 1,
+      "lat": 28.193932,
+      "lng": 113.00509,
+      "captured_at": "2020-08-05 10:18",
+      "orientation": "横屏",
+      "quality_score": 96,
+      "duplicate_group": "DUP-HCZ-01（与 DJI_0048 经纬度相差 <3m，已自动归组优选）",
+      "tags": [
+        "无人机航拍",
+        "车站路现状",
+        "横屏空镜",
+        "交通混行",
+        "实证档案"
+      ],
+      "ai_summary": "真实大疆航拍原图（4000×2250px），自动提取GPS坐标（28.193932, 113.005090）精准落位车站路。识别沿线建筑界面杂乱、人行道铺装老化及社会车辆交织拥堵短板。",
+      "img": "./hcz-assets/site_dji_0047.jpg"
+    },
+    {
+      "id": "mat-hcz-02",
+      "filename": "DJI_0051.JPG（L:\\火车站\\车站路\\2020.8.5车站路）",
+      "title": "车站路南段及朝阳街口航拍踏勘",
+      "project": "长沙火车站东西广场及车站路提质改造（实证档案）",
+      "unit_id": 1,
+      "lat": 28.191214,
+      "lng": 113.005107,
+      "captured_at": "2020-08-05 10:25",
+      "orientation": "横屏",
+      "quality_score": 95,
+      "duplicate_group": null,
+      "tags": [
+        "无人机航拍",
+        "排水口改造",
+        "盲道与铺装",
+        "横屏空镜",
+        "城市体检"
+      ],
+      "ai_summary": "自动提取GPS坐标（28.191214, 113.005107），清晰呈现道路断面与人行道节点，直接支撑施工图《人行道处理范围、盲道位置及新增雨水口平面布置图》编制。",
+      "img": "./hcz-assets/site_dji_0051.jpg"
+    },
+    {
+      "id": "mat-hcz-03",
+      "filename": "东广场原貌.jpg（L:\\火车站\\东广场\\04改造效果）",
+      "title": "火车站东广场及国际商贸中心改造前现状原貌",
+      "project": "火车站东广场交通优化与国际商贸中心亮化",
+      "unit_id": 2,
+      "lat": 28.1942,
+      "lng": 113.0148,
+      "captured_at": "2020-06-15 15:20",
+      "orientation": "横屏",
+      "quality_score": 88,
+      "duplicate_group": null,
+      "tags": [
+        "东广场原貌",
+        "立面老化",
+        "亮化缺失",
+        "现状踏勘",
+        "前后对比"
+      ],
+      "ai_summary": "改造前东广场空间界面零散、缺乏夜景照明层次、高架与环线辅道落客流线交叉明显，亟需系统交通梳理与立面亮化提质。",
+      "img": "./hcz-assets/east_before.jpg"
+    },
+    {
+      "id": "mat-hcz-04",
+      "filename": "DJI_0008.JPG（L:\\火车站\\完工后）",
+      "title": "火车站广场提质改造完工后大疆实拍（AI 复核底图）",
+      "project": "长沙火车站东西广场及车站路提质改造（实证档案）",
+      "unit_id": 1,
+      "lat": 28.196608,
+      "lng": 113.009477,
+      "captured_at": "完工验收航拍",
+      "orientation": "横屏",
+      "quality_score": 98,
+      "duplicate_group": null,
+      "tags": [
+        "完工实景",
+        "无人机航拍",
+        "施工AI复核",
+        "站城门户",
+        "已验收"
+      ],
+      "ai_summary": "真实竣工航拍（5472×3648px），自动提取坐标（28.196608, 113.009477）。广场礼仪轴线、铺装肌理与交通渠化清晰落地，已送入课题场景10与主方案效果图自动复核。",
+      "img": "./hcz-assets/done_dji_0008.jpg"
+    },
+    {
+      "id": "mat-hcz-05",
+      "filename": "交通流线.jpg（L:\\火车站\\东广场\\04改造效果）",
+      "title": "东广场社会车辆与专用的士交通流线分析图",
+      "project": "火车站东广场交通优化与国际商贸中心亮化",
+      "unit_id": 2,
+      "lat": 28.1948,
+      "lng": 113.0135,
+      "captured_at": "方案设计阶段",
+      "orientation": "横屏",
+      "quality_score": 94,
+      "duplicate_group": null,
+      "tags": [
+        "交通流线",
+        "送客车道",
+        "的士即停即走",
+        "方案图件"
+      ],
+      "ai_summary": "设置南北各3条社会车辆送客车道，中间专用的士车道采用即停即走模式，彻底破解站前人车交织拥堵。",
+      "img": "./hcz-assets/east_traffic.jpg"
+    }
+  ],
+  "historical_atlas": [
+    {
+      "id": "his-01",
+      "name": "火车站东西广场 · 改造方案鸟瞰 vs 完工实景航拍",
+      "era": "L:\\火车站 真实改造闭环",
+      "location": "五一大道东端 · 长沙火车站广场",
+      "lat": 28.196608,
+      "lng": 113.009477,
+      "archive_code": "HCZ-REAL-2020-DONE",
+      "note": "直接调用 L:\\火车站 真实档案对比：左侧为院内主方案鸟瞰效果图，右侧为完工后大疆 5472×3648 航拍实景，直观验证设计还原度与实施品质。",
+      "old_img": "./hcz-assets/main_plan_render.jpg",
+      "new_img": "./hcz-assets/done_dji_0008.jpg"
+    },
+    {
+      "id": "his-02",
+      "name": "火车站东广场 · 改造前原貌 vs 改造鸟瞰效果",
+      "era": "L:\\火车站\\东广场 实证对比",
+      "location": "长沙火车站东广场及城际站前",
+      "lat": 28.1942,
+      "lng": 113.0148,
+      "archive_code": "HCZ-EAST-BEFORE-AFTER",
+      "note": "通过高架南入3车道 + 环线北入3车道 + 中间专用的士即停即走流线重构，全面焕新东广场空间秩序与门户形象。",
+      "old_img": "./hcz-assets/east_before.jpg",
+      "new_img": "./hcz-assets/east_aerial_render.jpg"
+    },
+    {
+      "id": "his-03",
+      "name": "国际商贸中心 · 夜景原貌 vs LED 亮化改造效果",
+      "era": "L:\\火车站\\东广场 亮化专项",
+      "location": "火车站东广场 · 国际商贸中心",
+      "lat": 28.1935,
+      "lng": 113.0155,
+      "archive_code": "HCZ-NIGHT-LIGHTING",
+      "note": "顶部采用 18W LED 洗墙灯勾勒建筑天际线，底部柱周采用 72W/150W LED 投光灯提亮主立面，显著提升夜间门户辨识度。",
+      "old_img": "./hcz-assets/east_night_before.jpg",
+      "new_img": "./hcz-assets/east_night_after.jpg"
+    }
+  ],
+  "benchmark_cases": [
+    {
+      "id": "case-01",
+      "name": "圭塘河溪悦荟（EOD 生态更新与投建运标杆）",
+      "pillar": "投建营EOD",
+      "location": "长沙雨花区",
+      "scale": "总投资约 18.6 亿元 · 滨水生态公园+商业综合体",
+      "award": "集团投建营一体化示范项目",
+      "highlights": "破解河道生态治理公益性投入大、资金平衡难痛点；通过“地下净水厂+地上生态海绵公园+滨水沉浸式商业”立体复合开发，实现生态溢价反哺运营收益。",
+      "construction_sync": "设计前置统筹深基坑支护与河道导流，施工周期压缩18%，全生命周期运维能耗降低15%。",
+      "tags": [
+        "EOD模式",
+        "生态修复",
+        "投建营一体化",
+        "滨水商业"
+      ],
+      "img": "https://images.unsplash.com/photo-1506765515384-028b60a970df?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "case-02",
+      "name": "宜昌二马路活态历史街区有机更新",
+      "pillar": "建筑提质",
+      "location": "湖北宜昌",
+      "scale": "核心保护区 12.4 公顷 · 历史建筑修缮与活化",
+      "award": "省级城市更新优秀示范案例",
+      "highlights": "坚持“留改拆”并举与活态保护，完整留存百年老街空间肌理，植入非遗体验、精品民宿与社区公共客厅，实现文脉延续与商业自造血。",
+      "construction_sync": "采用“一栋一策”微创加固与BIM管线综合，结合现场AI风貌还原度巡检，历史立面还原度达96%。",
+      "tags": [
+        "历史街区",
+        "活态保护",
+        "微更新",
+        "风貌管控"
+      ],
+      "img": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "case-03",
+      "name": "芙蓉区韶光产业孵化北片区城市体检与策划",
+      "pillar": "规划引领",
+      "location": "长沙芙蓉区",
+      "scale": "片区统筹研究范围 3.6 平方公里",
+      "award": "数智赋能城市体检先锋项目",
+      "highlights": "落实“先体检、后更新”，综合运用AI智能体检、多方案推演与实景模拟，将设施短板与民生诉求直接转化为可落地的更新项目库与争资包装清单。",
+      "construction_sync": "前置衔接片区时序安排与资金平衡测算，缩短前期策划研判周期约45%。",
+      "tags": [
+        "城市体检",
+        "片区策划",
+        "AI推演",
+        "产业孵化"
+      ],
+      "img": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "case-04",
+      "name": "长沙龙王港流域水环境综合治理工程",
+      "pillar": "市政筑基",
+      "location": "长沙岳麓区",
+      "scale": "流域治理 18.2 公里 · 系统排查与生态修复",
+      "award": "住建部典型案例 · 全国勘察设计一等奖",
+      "highlights": "采用“系统排查—顶层设计—分步实施—效果评估”全流程模式，统筹雨污分流、内涝治理与滨水空间提质，打造可复制的流域市政更新范式。",
+      "construction_sync": "非开挖管网修复与分段导流施工协同，大幅降低老城区交通干扰与施工风险。",
+      "tags": [
+        "流域治理",
+        "地下管网",
+        "国家级奖项",
+        "海绵城市"
+      ],
+      "img": "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "case-05",
+      "name": "白果园—化龙池片区有机更新工程",
+      "pillar": "建筑提质",
+      "location": "长沙芙蓉区",
+      "scale": "老城核心区 26 公顷 · 街巷提质与民居改善",
+      "award": "湖南省人居环境范例奖",
+      "highlights": "以小尺度、渐进式更新激活老长沙核心文脉，同步改善老旧民居厨卫与管网安全，成为全国知名的“网红打卡+原住民安居”共生样板。",
+      "construction_sync": "驻场设计师+施工总包无缝联动，动态响应老城隐蔽工程变更。",
+      "tags": [
+        "有机更新",
+        "老城活化",
+        "民生改善",
+        "文脉传承"
+      ],
+      "img": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "case-06",
+      "name": "长沙火车站东西广场及车站路提质改造（L:\\火车站实证）",
+      "pillar": "规划引领",
+      "location": "长沙芙蓉区",
+      "scale": "东西广场+车站路全周期档案 · 已竣工验收",
+      "award": "全周期实证示范（含施工提资与竣工航拍）",
+      "highlights": "系统重构东广场高架/环线南北各3条送客车道与专用的士即停即走通道，实施城际主楼与国际商贸中心 LED 亮化，响应公众“西广场步行便捷性”意见完成慢行提质。",
+      "construction_sync": "向施工方精准提资《铺装平面图0914》《侧石树池详图》《新增雨水口布置图》，并通过《设计单位工程质量检查报告》验收。",
+      "tags": [
+        "枢纽更新",
+        "交通流线",
+        "施工提资",
+        "竣工实景"
+      ],
+      "img": "./hcz-assets/main_plan_render.jpg"
+    }
+  ],
+  "policies": [
+    {
+      "id": "pol-01",
+      "title": "《“十五五”城市更新片区统筹与投融资创新指导意见（参考指引）》",
+      "authority": "国家发展改革委 / 住建部",
+      "date": "2026-02",
+      "channel": "超长期特别国债 + 中央预算内投资",
+      "support_ratio": "最高可覆盖合规工程投资 30%~60%",
+      "applicable": [
+        "地下管网改造",
+        "城市内涝治理",
+        "城市生命线安全工程",
+        "老旧小区配套"
+      ],
+      "summary": "明确坚持“先体检、后更新”，优先支持纳入省级城市更新项目库、具备完整片区策划与资金平衡方案的管网及民生基础设施项目申报超长期特别国债。"
+    },
+    {
+      "id": "pol-02",
+      "title": "《城中村改造专项借款与地方政府专项债券协同支持政策》",
+      "authority": "财政部 / 政策性银行",
+      "date": "2025-11",
+      "channel": "专项债 + 政策性银行专项借款",
+      "support_ratio": "资本金比例可低至 20%，期限最长 20~30 年",
+      "applicable": [
+        "片区综合改造",
+        "安置房建设",
+        "交通枢纽周边腾地",
+        "产业导入"
+      ],
+      "summary": "支持具备稳定预期收益的片区更新单元通过“公益性项目+经营性资产（地下商业/停车/产业园区）”打包测算，实现专项债本息全覆盖。"
+    },
+    {
+      "id": "pol-03",
+      "title": "《生态环境导向的开发（EOD）模式项目实施导则》",
+      "authority": "生态环境部 / 国开行",
+      "date": "2025-08",
+      "channel": "EOD 绿色金融银团贷款",
+      "support_ratio": "利率优惠 30~50BP，长周期匹配运营现金流",
+      "applicable": [
+        "流域生态修复",
+        "滨水绿带",
+        "铁路灰空间治理",
+        "文旅商业运营"
+      ],
+      "summary": "鼓励将生态治理（如铁路绿带、流域水环境）与关联产业（商业运营、总部办公、文旅消费）一体化捆绑实施，以经营性收益反哺生态投入（参考圭塘河溪悦荟模式）。"
+    },
+    {
+      "id": "pol-04",
+      "title": "《长沙市火车站及重点片区城市更新产业招引扶持办法》",
+      "authority": "长沙市人民政府",
+      "date": "2025-05",
+      "channel": "市级产业奖补 + 容积率激励",
+      "support_ratio": "总部企业最高 5000 万元落户补助 + 历史保护容积率转移",
+      "applicable": [
+        "历史建筑保护",
+        "总部招商",
+        "商业焕新",
+        "低效用地再开发"
+      ],
+      "summary": "对在城市更新中保留历史风貌建筑、增加公共开放空间的项目给予建筑面积奖励及审批绿色通道，审批周期缩短35%。"
+    }
+  ],
+  "voices": [
+    {
+      "id": "v-hcz-real",
+      "author": "热心市民（实证原件）",
+      "role": "火车站西广场旅客 · 来源：L:\\火车站\\公众意见",
+      "rating": 4,
+      "category": "慢行与交通优化",
+      "sentiment": "真实公众意见",
+      "content": "【实证档案：西广场步行不便捷.jpg】火车站西广场进出站步行绕行距离偏长、人车交织点多，建议优化地面人行步道、盲道衔接及地下换乘导视，让旅客步行更便捷安全。",
+      "reply": "已采纳！设计团队在施工图《人行道处理范围、盲道位置及新增雨水口平面布置图》及东广场南北6车道+专用的士即停即走方案中完成闭环优化，并经竣工验收。",
+      "time": "2020-06-28（历史实证归档）",
+      "img": "./hcz-assets/public_opinion_walk.jpg"
+    },
+    {
+      "id": "v-01",
+      "author": "李老师",
+      "role": "朝阳社区居民",
+      "rating": 5,
+      "category": "民生运维",
+      "sentiment": "正向认可",
+      "content": "五一东村旧改后，楼道加固了还装了电梯，对我们老年人真是实实在在的好事！希望后续电梯维保和社区养老驿站能有长效管理机制。",
+      "reply": "已接入智慧物管运维平台，建立电梯15分钟响应与年度维保台账。",
+      "time": "2026-12-02 09:15"
+    },
+    {
+      "id": "v-02",
+      "author": "张经理",
+      "role": "车站路周边商户",
+      "rating": 4,
+      "category": "施工组织优化",
+      "sentiment": "建设性建议",
+      "content": "西广场施工围挡确实影响早间商户卸货通行，理解大枢纽建设的必要性，建议施工单位能否采用分段分时围挡，并在夜间错峰吊装。",
+      "reply": "AI工单已分派至中铁建工施工项目部，已调整为“三阶段动态缩减围挡+早间7:00前物流通道开放”方案。",
+      "time": "2026-12-03 16:40"
+    },
+    {
+      "id": "v-03",
+      "author": "王教授",
+      "role": "建筑与规划学者",
+      "rating": 5,
+      "category": "历史文脉保护",
+      "sentiment": "专业肯定",
+      "content": "很高兴看到铁路文化博物馆完整保留了原有红砖墙与历史机位记忆，并且用AI技术对施工现场风貌还原度进行核验，让老城留住了根。",
+      "reply": "感谢认可！平台已将红砖肌理纳入AI风貌巡检基准库，全程保障施工还原精度。",
+      "time": "2026-12-04 11:20"
+    }
+  ]
+}
