@@ -132,6 +132,7 @@
         </button>
         <button onclick="switchView('ai-studio')" id="nav-ai-studio" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">AI 报告与概念方案</button>
         <button onclick="switchView('construction')" id="nav-construction" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">施工协同与复核</button>
+        <a href="./construction_sim.html" class="nav-pill px-2.5 py-2 text-[#135CA5] font-semibold hover:text-[#C81E3A] whitespace-nowrap flex items-center gap-1">3D施工模拟 ↗</a>
         <button onclick="switchView('operations')" id="nav-operations" class="nav-pill px-2.5 py-2 hover:text-slate-900 whitespace-nowrap">业主与运营联动</button>
       </nav>
 
@@ -155,6 +156,7 @@
       <button onclick="switchView('knowledge')" class="px-3 py-1 rounded-md bg-white border">案例与政策</button>
       <button onclick="switchView('ai-studio')" class="px-3 py-1 rounded-md bg-white border">AI报告与方案</button>
       <button onclick="switchView('construction')" class="px-3 py-1 rounded-md bg-white border">施工复核</button>
+      <a href="./construction_sim.html" class="px-3 py-1 rounded-md bg-[#0B1120] text-white border">3D施工模拟</a>
       <button onclick="switchView('operations')" class="px-3 py-1 rounded-md bg-white border">业主运营</button>
     </div>
   </header>
@@ -662,9 +664,11 @@
             <p class="text-[11px] font-mono-tech uppercase tracking-widest text-[#4F46E5] font-bold">DESIGN-TO-CONSTRUCTION INTELLIGENCE</p>
             <h2 class="font-serif-editorial text-2xl font-black text-[#0B1120] mt-1">中铁建工施工导向协同 · 可施工性前置校核 & 风貌 AI 复核</h2>
           </div>
-          <div class="flex gap-3 text-xs font-mono-tech">
-            <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">安全履约 1,254 天</span>
-            <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">危大方案 AI 审查人效 +26%</span>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-mono-tech">
+            <a href="./construction_sim.html" class="px-4 py-2 rounded-lg bg-[#0B1120] hover:bg-[#C81E3A] text-white font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>▶ 进入长沙火车站 360° 3D 施工方案模拟与工期费用对比</span>
+            </a>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">方案B 降本 560 万 · 缩时 25 天</span>
           </div>
         </div>
 

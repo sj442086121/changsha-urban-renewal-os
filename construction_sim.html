@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>长沙火车站 · 3D 施工组织模拟与多方案工期费用比选</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap');
+    body { font-family: 'Noto Sans SC', 'SimHei', sans-serif; background: #070B14; color: #F8FAFC; overflow: hidden; margin: 0; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .glass { background: rgba(9, 15, 28, 0.86); backdrop-filter: blur(18px); border: 1px solid rgba(148, 163, 184, 0.22); }
+    .plan-btn { transition: all 0.22s ease; }
+    .plan-btn.active { background: rgba(14, 165, 233, 0.22); border-color: #38BDF8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.25); }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px;
+      background: #38BDF8; border: 3px solid #fff; cursor: pointer; box-shadow: 0 0 12px rgba(56,189,248,0.9);
+    }
+    .pin-3d {
+      position: fixed; pointer-events: none; z-index: 15;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.15s ease;
+    }
+  </style>
+</head>
+<body class="w-screen h-screen relative select-none">
+
+  <!-- Full-Screen Three.js 3D Canvas -->
+  <div id="canvas-wrap" class="fixed inset-0 z-0"></div>
+
+  <!-- 3D Projected Landmark Pin (Anchored directly to Changsha Station Clocktower!) -->
+  <div id="pin-station" class="pin-3d hidden">
+    <div class="bg-[#C81E3A]/95 text-white px-3.5 py-1.5 rounded-xl border-2 border-white/80 shadow-2xl flex items-center gap-2 whitespace-nowrap">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
+      <span class="text-sm font-black tracking-wide">长沙火车站主楼 · 火炬钟楼</span>
+    </div>
+    <div class="w-0.5 h-8 bg-white/80 mx-auto"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="fixed inset-0 z-50 bg-[#070B14]/95 flex flex-col items-center justify-center gap-4">
+    <div class="w-14 h-14 rounded-full border-4 border-sky-400/30 border-t-sky-400 animate-spin"></div>
+    <div class="text-center">
+      <p class="text-lg font-black text-white tracking-wider">正在加载长沙火车站主楼与西广场 3D 实景模型（FR04）</p>
+      <p id="load-pct" class="mono text-sm text-sky-400 mt-1.5">初始化 Three.js 场景...</p>
+    </div>
+  </div>
+
+  <!-- Top Header Bar (Broadcast Large Typography) -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between gap-3 pointer-events-none">
+    <div class="glass rounded-2xl px-5 py-3 flex items-center gap-3.5 pointer-events-auto shadow-2xl">
+      <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400">
+        <i data-lucide="cuboid" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-black tracking-tight text-white">长沙火车站 · 3D 施工方案模拟与工期费用比选</h1>
+        <p class="text-xs text-slate-300 mono">火炬钟楼 · 西广场音乐喷泉 · 车站中路 · 多方案智能模拟</p>
+      </div>
+    </div>
+
+    <!-- Camera Presets + Compare Button -->
+    <div class="glass rounded-2xl px-3 py-2.5 flex items-center gap-2 pointer-events-auto shadow-2xl text-sm">
+      <button onclick="flyCamera('station')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">正看火车站</button>
+      <button onclick="flyCamera('plaza')" class="px-3 py-1.5 rounded-xl hover:bg-white/15 text-slate-200 font-bold">西广场近景</button>
+      <button onclick="flyCamera('overview')" class="px-3 py-1.5 rounded-xl hover:bg-white/15 text-slate-200 font-bold">片区高空鸟瞰</button>
+      <div class="w-px h-5 bg-white/20 mx-1"></div>
+      <button onclick="toggleCompareModal(true)" class="px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black flex items-center gap-1.5 transition shadow-lg">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> 三方案总览对比
+      </button>
+      <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold">← 返回平台</a>
+    </div>
+  </header>
+
+  <!-- Left Panel: Plan Switcher & Phases (Broadcast-Readable Large Fonts) -->
+  <aside class="fixed top-24 left-3 bottom-24 w-[380px] z-20 flex flex-col gap-3 pointer-events-none">
+    <div class="glass rounded-2xl p-4 pointer-events-auto flex-1 flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-base font-black text-white flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4 text-sky-400"></i> 施工方案切换
+        </span>
+        <span class="mono text-xs px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">3 套方案比选</span>
+      </div>
+
+      <div id="plan-list" class="space-y-2.5"></div>
+
+      <div class="mt-4 pt-3 border-t border-white/15 flex-1 flex flex-col min-h-0">
+        <p class="text-sm font-black text-slate-200 mb-2.5">施工工序与围挡演进</p>
+        <div id="phase-list" class="space-y-2.5 overflow-y-auto custom-scroll pr-1 flex-1"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Panel: Giant Broadcast KPIs + Duration & Cost Comparison -->
+  <aside class="fixed top-24 right-3 bottom-24 w-[395px] z-20 flex flex-col gap-3 pointer-events-none">
+    <div class="glass rounded-2xl p-4 pointer-events-auto flex-1 flex flex-col overflow-y-auto custom-scroll shadow-2xl space-y-4">
+      <!-- Giant KPI Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-white/[0.06] border border-white/15 p-3.5">
+          <p class="text-xs font-bold text-slate-300">当前方案总工期</p>
+          <p id="kpi-days" class="mono text-3xl font-black text-sky-400 mt-1">155 <span class="text-sm font-bold text-slate-300">天</span></p>
+          <p id="kpi-days-diff" class="text-xs font-bold text-emerald-400 mt-1">较传统缩短 25 天</p>
+        </div>
+        <div class="rounded-2xl bg-white/[0.06] border border-white/15 p-3.5">
+          <p class="text-xs font-bold text-slate-300">预估综合总费用</p>
+          <p id="kpi-cost" class="mono text-3xl font-black text-amber-400 mt-1">2,860 <span class="text-sm font-bold text-slate-300">万</span></p>
+          <p id="kpi-cost-diff" class="text-xs font-bold text-emerald-400 mt-1">较传统节省 560 万</p>
+        </div>
+      </div>
+
+      <!-- Real-Time Simulation Readout -->
+      <div class="rounded-2xl bg-sky-500/15 border border-sky-400/35 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-sm">
+          <span class="font-black text-sky-200">实时模拟态势</span>
+          <span id="sim-phase-badge" class="mono text-xs px-2.5 py-0.5 rounded-lg bg-sky-500/30 text-white font-bold">第 1 / 3 阶段</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-950/60 rounded-xl py-2">
+            <p class="text-xs text-slate-300">已推进</p>
+            <p id="sim-cur-day" class="mono text-lg font-black text-white mt-0.5">0 天</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl py-2">
+            <p class="text-xs text-slate-300">累计投入</p>
+            <p id="sim-cur-cost" class="mono text-lg font-black text-amber-300 mt-0.5">0 万</p>
+          </div>
+          <div class="bg-slate-950/60 rounded-xl py-2">
+            <p class="text-xs text-slate-300">交通阻断</p>
+            <p id="sim-traffic" class="mono text-lg font-black text-emerald-400 mt-0.5">28%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Duration & Cost Comparison Bars -->
+      <div class="space-y-2.5">
+        <p class="text-sm font-black text-white">三方案工期 & 费用直观对比</p>
+        <div id="compare-bars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Cost Breakdown -->
+      <div class="space-y-2 pt-3 border-t border-white/15">
+        <p class="text-sm font-black text-white">费用构成拆解（万元）</p>
+        <div id="cost-breakdown" class="space-y-1.5 text-sm"></div>
+      </div>
+
+      <!-- Picked Mesh -->
+      <div class="rounded-xl bg-white/[0.04] border border-white/15 p-3 text-xs">
+        <p class="text-slate-400 mb-1 font-bold">当前点击 3D 构件</p>
+        <p id="picked-mesh" class="mono text-sm text-sky-300 font-bold truncate">点击场景中的钟楼/西广场查看构件名</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Timeline Playback Bar (Large Broadcast Readout) -->
+  <footer class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+    <div class="glass rounded-2xl px-6 py-3.5 w-full max-w-[1220px] flex items-center gap-5 pointer-events-auto shadow-2xl">
+      <button id="btn-play" onclick="togglePlay()" class="w-12 h-12 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 flex items-center justify-center font-black shrink-0 transition shadow-lg shadow-sky-500/30">
+        <i id="play-icon" data-lucide="play" class="w-6 h-6"></i>
+      </button>
+      <div class="flex-1 space-y-1.5">
+        <div class="flex items-center justify-between text-base">
+          <span id="timeline-label" class="font-black text-white">进度 0% · 准备进场施工</span>
+          <span id="timeline-days" class="mono text-lg text-sky-400 font-black">Day 0 / 155</span>
+        </div>
+        <input id="timeline-slider" type="range" min="0" max="100" value="0" step="0.5" oninput="onScrub(this.value)" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer" />
+      </div>
+      <div class="flex items-center gap-1.5 text-sm mono shrink-0">
+        <button onclick="setSpeed(1)" id="spd-1" class="px-3 py-1.5 rounded-lg bg-sky-500/30 text-white font-black">1x</button>
+        <button onclick="setSpeed(2)" id="spd-2" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-300 hover:text-white font-bold">2x</button>
+        <button onclick="setSpeed(4)" id="spd-4" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-300 hover:text-white font-bold">4x</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full Comparison Modal (Broadcast Large Font) -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-6">
+    <div class="glass rounded-3xl max-w-5xl w-full p-8 shadow-2xl border border-white/20 space-y-6">
+      <div class="flex items-center justify-between border-b border-white/15 pb-4">
+        <h2 class="text-2xl font-black text-white">长沙火车站西广场 · 三套施工组织方案综合比选表</h2>
+        <button onclick="toggleCompareModal(false)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+      </div>
+      <table class="w-full text-base text-left border-collapse">
+        <thead>
+          <tr class="border-b border-white/20 text-slate-300">
+            <th class="py-3.5 px-4">比选维度</th>
+            <th class="py-3.5 px-4">方案 A · 全封闭施工</th>
+            <th class="py-3.5 px-4 text-sky-300 bg-sky-500/15 rounded-t-xl">方案 B · 三阶段动态围挡 ★</th>
+            <th class="py-3.5 px-4">方案 C · 装配式抢工</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/10 text-white">
+          <tr><td class="py-3.5 px-4 font-bold text-slate-300">总施工工期</td><td class="py-3.5 px-4 mono">180 天</td><td class="py-3.5 px-4 mono font-black text-emerald-400 bg-sky-500/15">155 天（-25 天）</td><td class="py-3.5 px-4 mono text-sky-300">122 天（-58 天）</td></tr>
+          <tr><td class="py-3.5 px-4 font-bold text-slate-300">综合总费用</td><td class="py-3.5 px-4 mono">￥3,420 万</td><td class="py-3.5 px-4 mono font-black text-emerald-400 bg-sky-500/15">￥2,860 万（省 560 万）</td><td class="py-3.5 px-4 mono text-amber-300">￥3,780 万（+360 万）</td></tr>
+          <tr><td class="py-3.5 px-4 font-bold text-slate-300">交通阻断率</td><td class="py-3.5 px-4 text-rose-400 font-black">85%（重度拥堵）</td><td class="py-3.5 px-4 text-emerald-400 font-black bg-sky-500/15">28%（全程保通）</td><td class="py-3.5 px-4 text-emerald-300 font-bold">18%（微扰动）</td></tr>
+          <tr><td class="py-3.5 px-4 font-bold text-slate-300">AI 综合评分</td><td class="py-3.5 px-4 mono">71.5 分</td><td class="py-3.5 px-4 mono font-black text-2xl text-sky-400 bg-sky-500/15">94.6 分（推荐最优）</td><td class="py-3.5 px-4 mono">84.2 分</td></tr>
+        </tbody>
+      </table>
+      <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-base text-emerald-100 leading-relaxed">
+        <strong>研判结论：</strong>方案 B（三阶段动态缩减围挡 + 夜间错峰施工）综合降本 <strong>560 万元（-16.4%）</strong>、缩短工期 <strong>25 天</strong>，同时保障火车站西广场进出站通道全程畅通。
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const PLANS = {
+      A: {
+        id: 'A', name: '方案 A · 全封闭一次性施工', tag: '传统模式', tagColor: 'bg-rose-500/25 text-rose-300',
+        days: 180, cost: 3420, daysDiff: '基准工期 180 天', costDiff: '含高额封控与补偿', trafficPct: 85,
+        colorHex: 0xF43F5E, colorCss: '#F43F5E', score: 71.5,
+        breakdown: [
+          { name: '西广场铺装与主体工程', val: 2180 },
+          { name: '地下管网迁改与支护', val: 500 },
+          { name: '全封闭大围挡封控', val: 260 },
+          { name: '商户停业与物流补偿', val: 340 },
+          { name: '临建与二次倒运', val: 140 },
+        ],
+        phases: [
+          { name: '阶段 1：西广场全封闭大围挡', start: 0, end: 30, zones: ['full_plaza'], note: '站前广场一次封控，交通阻断 85%' },
+          { name: '阶段 2：音乐喷泉与地下大开挖', start: 30, end: 70, zones: ['full_plaza'], note: '重型机械集中开挖，客流绕行严重' },
+          { name: '阶段 3：广场铺装整体恢复', start: 70, end: 100, zones: ['full_plaza'], note: '统一拆围恢复通行，工期 180 天' },
+        ]
+      },
+      B: {
+        id: 'B', name: '方案 B · 三阶段动态围挡 ★', tag: 'AI 推荐最优', tagColor: 'bg-emerald-500/25 text-emerald-300',
+        days: 155, cost: 2860, daysDiff: '缩短 25 天 (-13.9%)', costDiff: '节省 560 万 (-16.4%)', trafficPct: 28,
+        colorHex: 0x38BDF8, colorCss: '#38BDF8', score: 94.6,
+        breakdown: [
+          { name: '西广场铺装与主体工程', val: 2040 },
+          { name: '非开挖微创管网修复', val: 420 },
+          { name: '三阶段动态缩减围挡', val: 165 },
+          { name: '早 7:00 物流窗错峰', val: 125 },
+          { name: '智慧监测与精益临建', val: 110 },
+        ],
+        phases: [
+          { name: '阶段 1：北侧公交站坪先行改造', start: 0, end: 35, zones: ['north_bus'], note: '保留站前主轴与南侧落客通道畅通' },
+          { name: '阶段 2：中央喷泉与主轴分块施工', start: 35, end: 72, zones: ['center_fountain'], note: '夜间错峰吊装，早间开放商户物流' },
+          { name: '阶段 3：车站中路街角亮化收口', start: 72, end: 100, zones: ['west_road'], note: '围挡缩减 60%，155 天高效竣工' },
+        ]
+      },
+      C: {
+        id: 'C', name: '方案 C · 装配式双班抢工', tag: '极速保通', tagColor: 'bg-amber-500/25 text-amber-300',
+        days: 122, cost: 3780, daysDiff: '缩短 58 天 (-32.2%)', costDiff: '赶工溢价 +360 万', trafficPct: 18,
+        colorHex: 0xF59E0B, colorCss: '#F59E0B', score: 84.2,
+        breakdown: [
+          { name: '工厂预制装配式构件', val: 2560 },
+          { name: '快速顶管与微创支护', val: 480 },
+          { name: '模块化快拆围挡导流', val: 190 },
+          { name: '24h 双班抢工降噪费', val: 410 },
+          { name: '多点同步吊装机械费', val: 140 },
+        ],
+        phases: [
+          { name: '阶段 1：北坪 + 街角同步快装', start: 0, end: 40, zones: ['north_bus', 'west_road'], note: '工厂预制进场即装，压减湿作业' },
+          { name: '阶段 2：双班 24h 主轴快速合龙', start: 40, end: 78, zones: ['center_fountain'], note: '连续轮班抢工，交通微扰 18%' },
+          { name: '阶段 3：全广场亮化调试交付', start: 78, end: 100, zones: ['west_road'], note: '122 天极速保通交付' },
+        ]
+      }
+    };
+
+    // Zones anchored directly on centered Changsha Railway Station West Plaza (origin = Station Plaza!)
+    const ZONE_DEFS = {
+      full_plaza:      { x: 10,  z: -10, w: 210, d: 220 },
+      north_bus:       { x: 35,  z: -65, w: 125, d: 90  },
+      center_fountain: { x: 15,  z: 15,  w: 115, d: 95  },
+      west_road:       { x: -75, z: -5,  w: 75,  d: 185 },
+    };
+
+    let currentPlanId = 'B', progress = 0, isPlaying = false, speed = 1;
+
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0B1324);
+    scene.fog = new THREE.FogExp2(0x0B1324, 0.00075);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 1, 6000);
+    // Start directly facing Changsha Railway Station Torch Clocktower & West Plaza!
+    camera.position.set(-290, 165, 210);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.minDistance = 60;
+    controls.maxDistance = 1600;
+    controls.target.set(35, 28, -15);
+
+    // Bright clear architectural daylight-dusk lighting so the station facade & torch pop!
+    scene.add(new THREE.AmbientLight(0xDCE8FA, 0.95));
+    scene.add(new THREE.HemisphereLight(0xBAE6FD, 0x1E293B, 0.85));
+    const sun = new THREE.DirectionalLight(0xFFF7E6, 1.65);
+    sun.position.set(-280, 420, 260);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const overlayGroup = new THREE.Group();
+    scene.add(overlayGroup);
+    const zoneMeshes = {}, cranes = [];
+
+    function createCrane(x, z) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x38BDF8, emissiveIntensity: 0.45, metalness: 0.4, roughness: 0.3 });
+      const mast = new THREE.Mesh(new THREE.BoxGeometry(4.2, 68, 4.2), mat);
+      mast.position.y = 34; g.add(mast);
+      const jibGroup = new THREE.Group();
+      jibGroup.position.y = 66;
+      const jib = new THREE.Mesh(new THREE.BoxGeometry(62, 3.2, 3.2), mat);
+      jib.position.x = 18; jibGroup.add(jib);
+      const hook = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 30, 6), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+      hook.position.set(42, -15, 0); jibGroup.add(hook);
+      g.add(jibGroup);
+      g.position.set(x, 18, z);
+      g.userData = { jib, mat };
+      return g;
+    }
+
+    Object.entries(ZONE_DEFS).forEach(([key, z]) => {
+      const grp = new THREE.Group();
+      const slab = new THREE.Mesh(
+        new THREE.BoxGeometry(z.w, 4, z.d),
+        new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.28 })
+      );
+      slab.position.set(z.x, 19, z.z); grp.add(slab);
+      const fence = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(z.w, 14, z.d)),
+        new THREE.LineBasicMaterial({ color: 0x38BDF8 })
+      );
+      fence.position.set(z.x, 23, z.z); grp.add(fence);
+      const crane = createCrane(z.x, z.z);
+      grp.add(crane); cranes.push(crane);
+      grp.visible = false;
+      grp.userData = { slab, fence, crane };
+      overlayGroup.add(grp);
+      zoneMeshes[key] = grp;
+    });
+
+    // Traffic particles along Chezhan Rd (x ≈ -85) and Wuyi Ave (z ≈ 55)
+    const trafficDots = [];
+    const dotGeo = new THREE.SphereGeometry(3.4, 10, 10);
+    const dotMat = new THREE.MeshBasicMaterial({ color: 0x34D399 });
+    for (let i = 0; i < 26; i++) {
+      const m = new THREE.Mesh(dotGeo, dotMat);
+      m.userData = { lane: i % 2, t: i / 26 };
+      scene.add(m);
+      trafficDots.push(m);
+    }
+
+    // Load Station-Centered FR04 GLB (contains 长沙站 · 钟楼主体 & 火炬柄与承托!)
+    let loadedModel = null;
+    let stationPinAnchor = new THREE.Vector3(75, 78, -10);
+    new GLTFLoader().load(
+      './models/changsha_station_main.glb',
+      (gltf) => {
+        loadedModel = gltf.scene;
+        loadedModel.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (obj.material) obj.material.side = THREE.DoubleSide;
+            // Find exact world position of Changsha Station Clocktower / Torch!
+            if (obj.name && (obj.name.includes('火炬') || obj.name.includes('钟楼'))) {
+              const box = new THREE.Box3().setFromObject(obj);
+              const ctr = box.getCenter(new THREE.Vector3());
+              stationPinAnchor.set(ctr.x, box.max.y + 8, ctr.z);
+              controls.target.set(ctr.x - 40, 26, ctr.z);
+            }
+          }
+        });
+        scene.add(loadedModel);
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('pin-station').classList.remove('hidden');
+        updateSimulationVisuals();
+      },
+      (xhr) => {
+        if (xhr.total) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          document.getElementById('load-pct').textContent = `已加载 ${pct}% (${(xhr.loaded/1048576).toFixed(1)} MB / ${(xhr.total/1048576).toFixed(1)} MB)`;
+        }
+      }
+    );
+
+    // Click mesh inspector
+    const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (!loadedModel) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(loadedModel.children, true);
+      if (hits.length > 0) {
+        const name = hits[0].object.name || hits[0].object.parent?.name || '建筑构件';
+        document.getElementById('picked-mesh').textContent = name;
+      }
+    });
+
+    const CAM_PRESETS = {
+      station:  { pos: [-290, 165, 210], target: [35, 28, -15] },
+      plaza:    { pos: [-165, 95, 115],  target: [45, 26, -15] },
+      overview: { pos: [-440, 360, 380], target: [20, 15, -20] },
+    };
+    let camAnim = null;
+    window.flyCamera = (k) => {
+      const p = CAM_PRESETS[k] || CAM_PRESETS.station;
+      camAnim = { startPos: camera.position.clone(), endPos: new THREE.Vector3(...p.pos), startTgt: controls.target.clone(), endTgt: new THREE.Vector3(...p.target), t: 0 };
+    };
+
+    function renderPlans() {
+      document.getElementById('plan-list').innerHTML = Object.values(PLANS).map(p => `
+        <button onclick="selectPlan('${p.id}')" class="plan-btn w-full text-left p-3.5 rounded-2xl border ${p.id === currentPlanId ? 'active' : 'bg-white/[0.04] border-white/15 hover:border-white/30'}">
+          <div class="text-sm font-black text-white mb-1.5">${p.name}</div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="px-2 py-0.5 rounded-md font-bold ${p.tagColor}">${p.tag}</span>
+            <span class="mono text-sm text-white font-black">${p.days}天 · ￥${p.cost}万</span>
+          </div>
+        </button>
+      `).join('');
+
+      const plan = PLANS[currentPlanId];
+      document.getElementById('kpi-days').innerHTML = `${plan.days} <span class="text-sm font-bold text-slate-300">天</span>`;
+      document.getElementById('kpi-days-diff').textContent = plan.daysDiff;
+      document.getElementById('kpi-cost').innerHTML = `${plan.cost.toLocaleString()} <span class="text-sm font-bold text-slate-300">万</span>`;
+      document.getElementById('kpi-cost-diff').textContent = plan.costDiff;
+      document.getElementById('sim-traffic').textContent = `${plan.trafficPct}%`;
+      document.getElementById('sim-traffic').className = `mono text-lg font-black mt-0.5 ${plan.trafficPct > 60 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+      document.getElementById('compare-bars').innerHTML = Object.values(PLANS).map(p => `
+        <div class="p-2.5 rounded-xl ${p.id === currentPlanId ? 'bg-white/[0.08] border border-sky-400/40' : 'bg-white/[0.03]'}">
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="font-black ${p.id === currentPlanId ? 'text-sky-300' : 'text-slate-200'}">方案 ${p.id}（${p.score}分）</span>
+            <span class="mono text-slate-200 font-bold">${p.days}天 / ￥${p.cost}万</span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:${(p.days/200)*100}%; background:${p.colorCss}"></div></div>
+            <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full rounded-full opacity-80" style="width:${(p.cost/4000)*100}%; background:#FBBF24"></div></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cost-breakdown').innerHTML = plan.breakdown.map(b => `
+        <div class="flex items-center justify-between">
+          <span class="text-slate-200 font-medium">${b.name}</span>
+          <span class="mono text-amber-300 font-black">￥${b.val} 万</span>
+        </div>
+      `).join('');
+
+      updateSimulationVisuals();
+    }
+
+    function updateSimulationVisuals() {
+      const plan = PLANS[currentPlanId];
+      const curDay = Math.round((progress / 100) * plan.days);
+      const curCost = Math.round((progress / 100) * plan.cost);
+      let activeIdx = 0;
+      plan.phases.forEach((ph, i) => { if (progress >= ph.start) activeIdx = i; });
+      const activePhase = plan.phases[activeIdx];
+
+      document.getElementById('sim-cur-day').textContent = `${curDay} 天`;
+      document.getElementById('sim-cur-cost').textContent = `${curCost} 万`;
+      document.getElementById('sim-phase-badge').textContent = `第 ${activeIdx + 1} / ${plan.phases.length} 阶段`;
+      document.getElementById('timeline-label').textContent = `进度 ${Math.round(progress)}% · ${activePhase.name}`;
+      document.getElementById('timeline-days').textContent = `Day ${curDay} / ${plan.days}`;
+      document.getElementById('timeline-slider').value = progress;
+
+      document.getElementById('phase-list').innerHTML = plan.phases.map((ph, i) => `
+        <div onclick="onScrub(${ph.start + 2})" class="p-3 rounded-xl border cursor-pointer transition ${i === activeIdx ? 'bg-sky-500/20 border-sky-400/60' : 'bg-white/[0.03] border-white/10'}">
+          <div class="text-sm font-black ${i === activeIdx ? 'text-sky-300' : 'text-slate-200'}">${ph.name}</div>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">${ph.note}</p>
+        </div>
+      `).join('');
+
+      Object.values(zoneMeshes).forEach(z => z.visible = false);
+      activePhase.zones.forEach(zKey => {
+        const zm = zoneMeshes[zKey];
+        if (zm) {
+          zm.visible = true;
+          zm.userData.slab.material.color.setHex(plan.colorHex);
+          zm.userData.fence.material.color.setHex(plan.colorHex);
+          zm.userData.crane.userData.mat.color.setHex(plan.colorHex);
+          zm.userData.crane.userData.mat.emissive.setHex(plan.colorHex);
+        }
+      });
+      dotMat.color.setHex(plan.trafficPct > 60 ? 0xFB7185 : 0x34D399);
+    }
+
+    window.selectPlan = (id) => { currentPlanId = id; renderPlans(); };
+    window.onScrub = (val) => { progress = parseFloat(val); updateSimulationVisuals(); };
+    window.togglePlay = () => {
+      isPlaying = !isPlaying;
+      if (isPlaying && progress >= 100) progress = 0;
+      document.getElementById('play-icon').setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+      lucide.createIcons();
+    };
+    window.setSpeed = (s) => {
+      speed = s;
+      [1, 2, 4].forEach(n => {
+        document.getElementById('spd-' + n).className = n === s ? 'px-3 py-1.5 rounded-lg bg-sky-500/30 text-white font-black' : 'px-3 py-1.5 rounded-lg bg-white/10 text-slate-300 hover:text-white font-bold';
+      });
+    };
+    window.toggleCompareModal = (show) => {
+      const m = document.getElementById('compare-modal');
+      m.classList.toggle('hidden', !show); m.classList.toggle('flex', show);
+      lucide.createIcons();
+    };
+
+    const clock = new THREE.Clock();
+    const pinEl = document.getElementById('pin-station');
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      if (isPlaying) {
+        progress += dt * 7.5 * speed;
+        if (progress >= 100) { progress = 100; isPlaying = false; document.getElementById('play-icon').setAttribute('data-lucide', 'play'); lucide.createIcons(); }
+        updateSimulationVisuals();
+      }
+      cranes.forEach((c, i) => {
+        if (c.parent && c.parent.visible) c.userData.jib.rotation.y += dt * (0.45 + (i % 2) * 0.2) * (isPlaying ? 1.8 : 0.45);
+      });
+      const plan = PLANS[currentPlanId];
+      const flowSpd = plan.trafficPct > 60 ? 0.03 : 0.14;
+      trafficDots.forEach(d => {
+        d.userData.t = (d.userData.t + dt * flowSpd) % 1;
+        const t = d.userData.t;
+        if (d.userData.lane === 0) d.position.set(-85, 19, -220 + t * 440);
+        else d.position.set(-420 + t * 340, 19, 30);
+      });
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + dt * 2.2);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Project 3D Landmark Pin directly over Changsha Station Clocktower
+      if (loadedModel) {
+        const proj = stationPinAnchor.clone().project(camera);
+        if (proj.z < 1) {
+          pinEl.style.left = ((proj.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+          pinEl.style.top = ((-proj.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+          pinEl.style.opacity = '1';
+        } else {
+          pinEl.style.opacity = '0';
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    renderPlans();
+    lucide.createIcons();
+    animate();
+  </script>
+</body>
+</html>
